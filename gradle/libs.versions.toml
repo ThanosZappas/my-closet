@@ -1,5 +1,5 @@
 # Matches the toolchain of the other projects on this machine: AGP 9.4.x is the
-# newest line Android Studio 2026.1.4 can sync, and compileSdk 36 rules out
+# newest line Android Studio 2026.1.4 can sync, and compileSdk 36 rules out Coil 3.6,
 # Compose 1.12 / Lifecycle 2.11 / Navigation 2.10 (they need compileSdk 37).
 [versions]
 agp = "9.4.1"
@@ -11,7 +11,7 @@ activityCompose = "1.13.0"
 lifecycle = "2.10.0"
 navigation = "2.9.8"
 room = "2.8.5"
-coil = "3.6.3"
+coil = "3.5.0"
 exifinterface = "1.4.2"
 junit = "4.13.2"
 

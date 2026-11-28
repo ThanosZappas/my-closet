@@ -7,6 +7,7 @@ import com.mycloset.data.PhotoStorage
 import com.mycloset.data.SettingsRepository
 import com.mycloset.data.WeatherRepository
 import com.mycloset.data.db.AppDatabase
+import com.mycloset.ui.theme.Fonts
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,6 +29,7 @@ class MyClosetApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        Fonts.init(assets)
         container = AppContainer(this)
         container.scope.launch {
             // Deletes that were never undone, and photos of abandoned edits.

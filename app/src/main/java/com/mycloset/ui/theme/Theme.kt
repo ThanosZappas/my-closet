@@ -10,12 +10,14 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import android.content.res.AssetManager
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import com.mycloset.R
 
 // Palette 1 — Wine
 val CoffeeBean = Color(0xFF220802)
@@ -105,7 +107,7 @@ val WineColors = ClosetColors(
     onDangerFill = Ivory,
     fab = DarkWine,
     onFab = Ivory,
-    navBg = RichMahogany2.copy(alpha = 0.90f),
+    navBg = RichMahogany2.copy(alpha = 0.97f),
     bar = DarkWine,
     bar2 = BlackCherry,
     bar3 = RichMahogany2,
@@ -145,7 +147,7 @@ val OceanColors = ClosetColors(
     onDangerFill = White,
     fab = DodgerBlue,
     onFab = White,
-    navBg = White.copy(alpha = 0.94f),
+    navBg = White.copy(alpha = 0.97f),
     bar = DodgerBlue,
     bar2 = SkyBlueLight,
     bar3 = PacificCyan,
@@ -157,19 +159,31 @@ val OceanColors = ClosetColors(
     shadow = PrussianBlue,
 )
 
-val Serif = FontFamily(
-    Font(R.font.noto_serif_display, FontWeight.Normal),
-    Font(R.font.noto_serif_display, FontWeight.Medium),
-    Font(R.font.noto_serif_display, FontWeight.SemiBold),
-)
+/**
+ * Both fonts are variable (one file, every weight). They're loaded from assets because
+ * Android only applies the weight axis reliably to asset fonts; from res/font every weight
+ * rendered as the file's default (thin) instance.
+ */
+object Fonts {
+    lateinit var serif: FontFamily
+        private set
+    lateinit var sans: FontFamily
+        private set
 
-val Sans = FontFamily(
-    Font(R.font.manrope, FontWeight.Normal),
-    Font(R.font.manrope, FontWeight.Medium),
-    Font(R.font.manrope, FontWeight.SemiBold),
-    Font(R.font.manrope, FontWeight.Bold),
-    Font(R.font.manrope, FontWeight.ExtraBold),
-)
+    @OptIn(ExperimentalTextApi::class)
+    fun init(assets: AssetManager) {
+        fun family(path: String, vararg weights: Int) = FontFamily(
+            weights.map { w ->
+                Font(path, assets, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w)))
+            },
+        )
+        serif = family("fonts/noto_serif_display.ttf", 400, 500, 600)
+        sans = family("fonts/manrope.ttf", 400, 500, 600, 700, 800)
+    }
+}
+
+val Serif: FontFamily get() = Fonts.serif
+val Sans: FontFamily get() = Fonts.sans
 
 object ClosetType {
     val display = TextStyle(fontFamily = Serif, fontWeight = FontWeight.Medium, fontSize = 34.sp, lineHeight = 40.sp, letterSpacing = (-0.4).sp)

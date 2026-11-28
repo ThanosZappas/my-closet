@@ -34,6 +34,8 @@ android {
     androidResources {
         // Only the languages the app is translated into.
         localeFilters += listOf("en", "el")
+        // Variable fonts are memory-mapped from assets; keep them uncompressed.
+        noCompress += "ttf"
     }
 }
 

@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation and common actions -->
+    <string name="nav_closet">Ντουλάπα</string>
+    <string name="nav_today">Σήμερα</string>
+    <string name="nav_stats">Στατιστικά</string>
+    <string name="nav_settings">Ρυθμίσεις</string>
+    <string name="nav_add">Προσθήκη συνόλου</string>
+    <string name="action_back">Πίσω</string>
+    <string name="action_more">Περισσότερες επιλογές</string>
+    <string name="action_save">Αποθήκευση</string>
+    <string name="action_cancel">Ακύρωση</string>
+    <string name="action_delete">Διαγραφή</string>
+    <string name="action_edit">Επεξεργασία</string>
+    <string name="action_undo">Αναίρεση</string>
+    <string name="action_done">Τέλος</string>
+    <string name="action_retry">Ξανά</string>
+    <string name="action_close">Κλείσιμο</string>
+    <string name="action_clear">Καθαρισμός</string>
+    <string name="action_rename">Μετονομασία</string>
+    <string name="action_add">Προσθήκη</string>
+    <string name="favorite_add">Προσθήκη στα αγαπημένα</string>
+    <string name="favorite_remove">Αφαίρεση από τα αγαπημένα</string>
+
+    <!-- Preset tags -->
+    <string name="temp_below">Κάτω από %1$s</string>
+    <string name="temp_range">%1$s–%2$s</string>
+    <string name="temp_above">Πάνω από %1$s</string>
+    <string name="temp_name_cold">Κρύο</string>
+    <string name="temp_name_cool">Δροσερό</string>
+    <string name="temp_name_warm">Ήπιο</string>
+    <string name="temp_name_hot">Ζεστό</string>
+    <string name="season_winter">Χειμώνας</string>
+    <string name="season_spring">Άνοιξη</string>
+    <string name="season_summer">Καλοκαίρι</string>
+    <string name="season_autumn">Φθινόπωρο</string>
+    <string name="occasion_casual">Καθημερινό</string>
+    <string name="occasion_exercise">Γυμναστική</string>
+    <string name="occasion_semi_formal">Ημιεπίσημο</string>
+    <string name="occasion_formal">Επίσημο</string>
+    <plurals name="layers_count">
+        <item quantity="one">%d στρώση</item>
+        <item quantity="other">%d στρώσεις</item>
+    </plurals>
+    <string name="all_year">Όλο τον χρόνο</string>
+
+    <!-- Closet -->
+    <string name="closet_title">Η ντουλάπα μου</string>
+    <plurals name="closet_count">
+        <item quantity="one">%d σύνολο</item>
+        <item quantity="other">%d σύνολα</item>
+    </plurals>
+    <string name="closet_search_hint">Αναζήτηση συνόλων</string>
+    <string name="closet_filters">Φίλτρα</string>
+    <string name="closet_all">Όλα</string>
+    <string name="closet_favorites">Αγαπημένα</string>
+    <string name="sort_title">Ταξινόμηση</string>
+    <string name="sort_newest">Νεότερα</string>
+    <string name="sort_most_worn">Πιο φορεμένα</string>
+    <string name="sort_least_worn">Λιγότερο φορεμένα</string>
+    <string name="sort_rating">Υψηλότερη βαθμολογία</string>
+    <string name="sort_last_worn">Αφόρετα περισσότερο καιρό</string>
+    <string name="closet_empty_title">Ξεκίνα την ντουλάπα σου</string>
+    <string name="closet_empty_body">Πρόσθεσε μια φωτογραφία από ένα σύνολο που αγαπάς και σημείωσε τον καιρό και τις περιστάσεις που του ταιριάζουν.</string>
+    <string name="closet_empty_cta">Πρόσθεσε το πρώτο σου σύνολο</string>
+    <string name="closet_no_match_title">Δεν βρέθηκε τίποτα</string>
+    <string name="closet_no_match_body">Δοκίμασε λιγότερα φίλτρα ή άλλη αναζήτηση.</string>
+    <string name="closet_clear_filters">Καθαρισμός φίλτρων</string>
+    <string name="worn_times_short">%d×</string>
+    <string name="filter_sheet_title">Φιλτράρισμα συνόλων</string>
+    <string name="filter_temperature">Θερμοκρασία</string>
+    <string name="filter_season">Εποχή</string>
+    <string name="filter_occasion">Περίσταση</string>
+    <string name="filter_tags">Οι ετικέτες σου</string>
+    <string name="filter_favorites_only">Μόνο αγαπημένα</string>
+    <string name="filter_clear_all">Καθαρισμός όλων</string>
+    <plurals name="filter_show">
+        <item quantity="one">Εμφάνιση %d συνόλου</item>
+        <item quantity="other">Εμφάνιση %d συνόλων</item>
+    </plurals>
+    <string name="outfit_untitled">Σύνολο χωρίς όνομα</string>
+    <string name="outfit_deleted">Το σύνολο διαγράφηκε</string>
+
+    <!-- Details -->
+    <string name="details_added">Προστέθηκε %1$s</string>
+    <plurals name="details_worn_label">
+        <item quantity="one">φορά\nφορέθηκε</item>
+        <item quantity="other">φορές\nφορέθηκε</item>
+    </plurals>
+    <string name="details_last_worn">Τελευταία φορά</string>
+    <string name="details_never">Ακόμα όχι</string>
+    <string name="details_wore_today">Το φόρεσα σήμερα</string>
+    <string name="details_worn_today">Φορέθηκε σήμερα · πάτα για αναίρεση</string>
+    <string name="details_history">Ιστορικό</string>
+    <string name="details_log_past">Άλλη μέρα</string>
+    <string name="details_last_14">Τελευταίες 14 μέρες</string>
+    <string name="details_notes">Σημειώσεις</string>
+    <string name="details_edit">Επεξεργασία συνόλου</string>
+    <string name="details_delete_title">Διαγραφή αυτού του συνόλου;</string>
+    <string name="details_delete_body">Οι φωτογραφίες και το ιστορικό του θα διαγραφούν.</string>
+    <string name="details_photo_count">%1$d / %2$d</string>
+    <string name="history_empty">Δεν έχει καταγραφεί ακόμα καμία χρήση.</string>
+    <string name="history_remove">Αφαίρεση</string>
+    <string name="history_already">Αυτή η μέρα έχει ήδη καταγραφεί</string>
+    <string name="relative_today">Σήμερα</string>
+    <string name="relative_yesterday">Χθες</string>
+    <plurals name="relative_days">
+        <item quantity="one">πριν από %d μέρα</item>
+        <item quantity="other">πριν από %d μέρες</item>
+    </plurals>
+    <plurals name="relative_weeks">
+        <item quantity="one">πριν από %d εβδομάδα</item>
+        <item quantity="other">πριν από %d εβδομάδες</item>
+    </plurals>
+    <plurals name="relative_months">
+        <item quantity="one">πριν από %d μήνα</item>
+        <item quantity="other">πριν από %d μήνες</item>
+    </plurals>
+
+    <!-- Editor -->
+    <string name="editor_new">Νέο σύνολο</string>
+    <string name="editor_edit">Επεξεργασία συνόλου</string>
+    <string name="editor_camera">Κάμερα</string>
+    <string name="editor_gallery">Συλλογή</string>
+    <string name="editor_cover">Εξώφυλλο</string>
+    <string name="editor_make_cover">Ορισμός ως εξώφυλλο</string>
+    <string name="editor_crop">Περικοπή και περιστροφή</string>
+    <string name="editor_remove_photo">Αφαίρεση φωτογραφίας</string>
+    <string name="editor_name">Όνομα</string>
+    <string name="editor_optional">Προαιρετικό</string>
+    <string name="editor_name_hint">Φθινοπωρινές στρώσεις</string>
+    <string name="editor_temperature">Θερμοκρασία</string>
+    <string name="editor_pick_any">Όσα ταιριάζουν</string>
+    <string name="editor_season">Εποχή</string>
+    <string name="editor_occasion">Περίσταση και ετικέτες</string>
+    <string name="editor_new_tag">Νέα ετικέτα</string>
+    <string name="editor_rating">Βαθμολογία</string>
+    <string name="editor_layers">Στρώσεις</string>
+    <string name="editor_notes">Σημειώσεις</string>
+    <string name="editor_notes_hint">Ταιριάζει με το καμηλό παλτό</string>
+    <string name="editor_save">Αποθήκευση συνόλου</string>
+    <string name="editor_need_something">Πρόσθεσε πρώτα μια φωτογραφία ή ένα όνομα</string>
+    <string name="editor_discard_title">Απόρριψη αλλαγών;</string>
+    <string name="editor_discard_body">Οι αλλαγές σε αυτό το σύνολο δεν θα αποθηκευτούν.</string>
+    <string name="editor_discard">Απόρριψη</string>
+    <string name="editor_keep">Συνέχεια</string>
+    <string name="editor_import_failed">Δεν ήταν δυνατή η φόρτωση της φωτογραφίας</string>
+    <string name="editor_camera_unavailable">Δεν βρέθηκε εφαρμογή κάμερας</string>
+    <string name="editor_photos_hint">Πρόσθεσε φωτογραφίες: μπροστά, πίσω, λεπτομέρειες</string>
+    <string name="tag_dialog_title">Νέα ετικέτα</string>
+    <string name="tag_dialog_hint">Ραντεβού</string>
+    <string name="tag_rename_title">Μετονομασία ετικέτας</string>
+    <string name="tag_exists">Υπάρχει ήδη ετικέτα με αυτό το όνομα</string>
+    <string name="crop_title">Πλαισίωσε τη φωτογραφία</string>
+    <string name="crop_rotate">Περιστροφή</string>
+    <string name="crop_reset">Επαναφορά</string>
+    <string name="crop_hint">Τσίμπησε και σύρε για να πλαισιώσεις</string>
+
+    <!-- Today -->
+    <string name="greeting_morning">Καλημέρα</string>
+    <string name="greeting_afternoon">Καλό απόγευμα</string>
+    <string name="greeting_evening">Καλησπέρα</string>
+    <string name="today_pick">Η πρόταση της ημέρας</string>
+    <string name="today_shuffle">Άλλη πρόταση</string>
+    <string name="today_open">Άνοιγμα συνόλου</string>
+    <string name="today_wear_this">Θα το φορέσω</string>
+    <string name="today_worn">Φορέθηκε σήμερα</string>
+    <string name="today_fits">Ταιριάζει στον σημερινό καιρό</string>
+    <string name="today_last_worn">Φορέθηκε %1$s</string>
+    <string name="today_never_worn">Δεν έχει φορεθεί ακόμα</string>
+    <string name="today_rested_title">Σε περιμένουν στην ντουλάπα</string>
+    <string name="today_empty_title">Εδώ θα βλέπεις την πρόταση της ημέρας</string>
+    <string name="today_empty_body">Πρόσθεσε μερικά σύνολα και το MyCloset θα σου προτείνει ένα που ταιριάζει στη μέρα.</string>
+    <string name="weather_feels">αίσθηση %1$s</string>
+    <string name="weather_high_low">Μ %1$s · Ε %2$s</string>
+    <string name="weather_your_location">Η τοποθεσία σου</string>
+    <string name="weather_manual_title">Πώς είναι ο καιρός έξω;</string>
+    <string name="weather_manual_body">Διάλεξε τις σημερινές συνθήκες ή ενεργοποίησε τον ζωντανό καιρό.</string>
+    <string name="weather_turn_on">Ενεργοποίηση ζωντανού καιρού</string>
+    <string name="weather_allow">Να επιτρέπεται η τοποθεσία</string>
+    <string name="weather_permission_body">Ο ζωντανός καιρός χρειάζεται την κατά προσέγγιση τοποθεσία σου.</string>
+    <string name="weather_loading">Έλεγχος καιρού…</string>
+    <string name="weather_failed">Δεν ήταν δυνατή η λήψη του καιρού</string>
+    <string name="weather_no_location">Δεν βρέθηκε η τοποθεσία σου</string>
+    <string name="weather_clear">Αίθριος</string>
+    <string name="weather_partly_cloudy">Λίγα σύννεφα</string>
+    <string name="weather_cloudy">Συννεφιά</string>
+    <string name="weather_fog">Ομίχλη</string>
+    <string name="weather_drizzle">Ψιχάλα</string>
+    <string name="weather_rain">Βροχή</string>
+    <string name="weather_snow">Χιόνι</string>
+    <string name="weather_thunder">Καταιγίδα</string>
+
+    <!-- Insights -->
+    <string name="stats_title">Στατιστικά</string>
+    <string name="period_30">Τελευταίες 30 μέρες</string>
+    <string name="period_90">Τελευταίες 90 μέρες</string>
+    <string name="period_year">Τελευταίος χρόνος</string>
+    <string name="period_all">Από την αρχή</string>
+    <string name="stats_outfits">Σύνολα</string>
+    <string name="stats_wears">Χρήσεις</string>
+    <string name="stats_avg_rating">Μ.ό. βαθμολογίας</string>
+    <string name="stats_most_worn">Πιο φορεμένα</string>
+    <string name="stats_by_season">Χρήσεις ανά εποχή</string>
+    <string name="stats_by_occasion">Χρήσεις ανά περίσταση</string>
+    <string name="stats_never_worn">Δεν έχουν φορεθεί</string>
+    <plurals name="stats_never_worn_body">
+        <item quantity="one">%d σύνολο περιμένει την πρώτη του έξοδο</item>
+        <item quantity="other">%d σύνολα περιμένουν την πρώτη τους έξοδο</item>
+    </plurals>
+    <string name="stats_no_wears">Καμία χρήση σε αυτό το διάστημα</string>
+    <string name="stats_empty_title">Τα στατιστικά γεμίζουν σιγά σιγά</string>
+    <string name="stats_empty_body">Πάτα «Το φόρεσα σήμερα» σε ένα σύνολο και οι συνήθειές σου θα εμφανιστούν εδώ.</string>
+
+    <!-- Settings -->
+    <string name="settings_eyebrow">Προτιμήσεις</string>
+    <string name="settings_title">Ρυθμίσεις</string>
+    <string name="settings_appearance">Εμφάνιση</string>
+    <string name="theme_system">Σύστημα</string>
+    <string name="theme_wine">Μπορντό</string>
+    <string name="theme_ocean">Ωκεανός</string>
+    <string name="settings_general">Γενικά</string>
+    <string name="settings_language">Γλώσσα</string>
+    <string name="language_system">Γλώσσα τηλεφώνου</string>
+    <string name="settings_weather">Ζωντανός καιρός</string>
+    <string name="settings_weather_body">Χρησιμοποιεί την κατά προσέγγιση τοποθεσία σου</string>
+    <string name="settings_units">Μονάδα θερμοκρασίας</string>
+    <string name="settings_tags">Διαχείριση ετικετών</string>
+    <plurals name="settings_tags_count">
+        <item quantity="one">%d δική σου ετικέτα</item>
+        <item quantity="other">%d δικές σου ετικέτες</item>
+    </plurals>
+    <string name="settings_tags_none">Καμία δική σου ετικέτα ακόμα</string>
+    <string name="settings_about">Σχετικά</string>
+    <string name="settings_version">Έκδοση %1$s</string>
+    <string name="settings_privacy">Η ντουλάπα σου μένει σε αυτό το τηλέφωνο. Τίποτα δεν ανεβαίνει στο διαδίκτυο.</string>
+    <string name="settings_licenses">Άδειες γραμματοσειρών</string>
+    <string name="tags_sheet_title">Οι ετικέτες σου</string>
+    <string name="tags_empty">Οι ετικέτες που δημιουργείς όταν προσθέτεις σύνολα εμφανίζονται εδώ.</string>
+    <plurals name="tag_used_by">
+        <item quantity="one">Σε %d σύνολο</item>
+        <item quantity="other">Σε %d σύνολα</item>
+    </plurals>
+    <string name="tag_unused">Δεν χρησιμοποιείται ακόμα</string>
+    <string name="tag_delete_title">Διαγραφή «%1$s»;</string>
+    <string name="tag_delete_body">Θα αφαιρεθεί από όλα τα σύνολα.</string>
+</resources>
