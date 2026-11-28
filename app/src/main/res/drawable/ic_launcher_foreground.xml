@@ -1,8 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ivory hanger, kept inside the 66dp safe zone. -->
+<!-- The gentleman: navy suit, crimson tie and a floating fedora. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:strokeColor="#FFF6EEE3" android:strokeWidth="3.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M48.5,41 A5.5,5.5 0 1,1 54,46.5 L54,51" />
-    <path android:strokeColor="#FFF6EEE3" android:strokeWidth="3.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M54,51 L31,68.5 Q28.2,71 31.8,72 L76.2,72 Q79.8,71 77,68.5 Z" />
+    <group android:pivotX="54" android:pivotY="64" android:scaleX="0.768" android:scaleY="0.768" android:translateY="5.2">
+        <path android:fillColor="#FF02182B" android:pathData="M8,118 L10,80 C11,64 21,56 35,51 L46,46 L54,44 L62,46 L73,51 C87,56 97,64 98,80 L100,118 Z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M44,46 L54,44 L64,46 L54,84 Z" />
+        <path android:fillColor="#FF0B4A78" android:pathData="M35,51 L46,46 L54,84 L42.5,72 L37.5,64 L42,60.5 L33,57.5 Z" />
+        <path android:fillColor="#FF0B4A78" android:pathData="M73,51 L62,46 L54,84 L65.5,72 L70.5,64 L66,60.5 L75,57.5 Z" />
+        <path android:fillColor="#FFFFFFFF" android:strokeColor="#FFCFE3EC" android:strokeWidth="0.9" android:strokeLineJoin="round" android:pathData="M43.4,45.4 L53.4,43.6 L48.4,56.5 Z" />
+        <path android:fillColor="#FFFFFFFF" android:strokeColor="#FFCFE3EC" android:strokeWidth="0.9" android:strokeLineJoin="round" android:pathData="M64.6,45.4 L54.6,43.6 L59.6,56.5 Z" />
+        <path android:fillColor="#FFD7263D" android:pathData="M50.4,45 L57.6,45 L56.4,51.6 L51.6,51.6 Z" />
+        <path android:fillColor="#FFD7263D" android:pathData="M51.6,51.6 L56.4,51.6 L60.4,75 L54,82.5 L47.6,75 Z" />
+        <path android:fillColor="#24000000" android:pathData="M54,51.6 L56.4,51.6 L60.4,75 L54,82.5 Z" />
+        <path android:fillColor="#FF0B4A78" android:pathData="M70,70.5 L82,69.5 L82,71.6 L70,72.6 Z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M72,70.4 L74.5,65.5 L76.5,69.9 L79,66 L80.6,69.7 Z" />
+        <path android:fillColor="#FF0B4A78" android:pathData="M52.1,94 a1.9,1.9 0 1,0 3.8,0 a1.9,1.9 0 1,0 -3.8,0" />
+    </group>
+    <group android:pivotX="54" android:pivotY="50" android:scaleX="0.52" android:scaleY="0.52" android:translateY="-17">
+        <path android:fillColor="#FF02182B" android:pathData="M8,57 C15,61.5 26,55.5 54,55.5 C82,55.5 93,61.5 100,57 C98.5,66.5 80,72 54,72 C28,72 9.5,66.5 8,57 Z" />
+        <path android:fillColor="#FF02182B" android:pathData="M32,58 C31,45 34,33 41,27.5 C45,24.5 50,27.5 54,31 C58,27.5 63,24.5 67,27.5 C74,33 77,45 76,58 Z" />
+        <path android:fillColor="#4D0197F6" android:pathData="M54,31 C58,27.5 63,24.5 67,27.5 C74,33 77,45 76,58 L62,58 C63,47 60,37 54,31 Z" />
+        <path android:strokeColor="#450197F6" android:strokeWidth="1.6" android:strokeLineCap="round" android:pathData="M54,31.5 C51.5,37 51.5,43 53.5,48" />
+        <path android:fillColor="#FFD7263D" android:pathData="M31.6,49.5 C46,51.6 62,51.6 76.4,49.5 L76,58 L32,58 Z" />
+        <path android:strokeColor="#24000000" android:strokeWidth="1.4" android:pathData="M38,49.9 L38,58" />
+    </group>
 </vector>

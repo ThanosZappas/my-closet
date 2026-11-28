@@ -3,6 +3,7 @@ package com.mycloset.ui.today
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mycloset.data.OutfitRepository
+import com.mycloset.data.PlaceRepository
 import com.mycloset.data.SettingsRepository
 import com.mycloset.data.SortOrder
 import com.mycloset.data.TempUnit
@@ -38,12 +39,14 @@ data class TodayUiState(
     val canShuffle: Boolean = false,
     val rested: List<OutfitSummary> = emptyList(),
     val unit: TempUnit = TempUnit.CELSIUS,
+    val placeName: String? = null,
 )
 
 class TodayViewModel(
     private val repo: OutfitRepository,
     private val settings: SettingsRepository,
     private val weather: WeatherRepository,
+    places: PlaceRepository,
 ) : ViewModel() {
 
     /** The pick stays put once shown or worn, until the user shuffles or changes conditions. */
@@ -51,7 +54,7 @@ class TodayViewModel(
     private var ranked: List<OutfitSummary> = emptyList()
 
     val state: StateFlow<TodayUiState> =
-        combine(repo.outfits, settings.settings, weather.state, pinned) { outfits, s, w, pin ->
+        combine(repo.outfits, settings.settings, weather.state, pinned, places.places) { outfits, s, w, pin, saved ->
             val today = LocalDate.now()
             val reading = when (w) {
                 is WeatherState.Ready -> w.weather
@@ -80,6 +83,7 @@ class TodayViewModel(
                 canShuffle = ranked.size > 1,
                 rested = outfits.sortedBy(SortOrder.LAST_WORN).filter { it.id != pick?.id }.take(10),
                 unit = s.unit,
+                placeName = (saved.firstOrNull { it.id == s.activePlaceId } ?: saved.firstOrNull())?.name,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TodayUiState())
 
@@ -107,6 +111,4 @@ class TodayViewModel(
         settings.setWeatherEnabled(true)
         weather.refresh(force = true)
     }
-
-    fun hasLocationPermission() = weather.hasPermission()
 }

@@ -176,3 +176,7 @@ fun String.eyebrowCase(): String {
     val decomposed = Normalizer.normalize(upper, Normalizer.Form.NFD).replace("́", "")
     return Normalizer.normalize(decomposed, Normalizer.Form.NFC)
 }
+
+/** "4" or "4.5" ("4,5" in Greek) from a half-star rating. */
+fun formatStars(halves: Int): String =
+    if (halves % 2 == 0) "${halves / 2}" else String.format(Locale.getDefault(), "%.1f", halves / 2f)

@@ -96,7 +96,10 @@ data class OutfitDraft(
     val occasions: Set<Occasion> = emptySet(),
     val tagIds: Set<Long> = emptySet(),
     val layers: Int = 2,
+    /** Half stars, 0–10. */
     val rating: Int = 0,
     val favorite: Boolean = false,
     val createdAt: Long = 0,
 )
+
+data class Place(val id: Long, val name: String, val detail: String?, val latitude: Double, val longitude: Double)

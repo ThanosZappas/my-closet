@@ -31,6 +31,8 @@ data class AppSettings(
     /** The conditions picked by hand on Today, valid for [manualBandDay] only. */
     val manualBand: TemperatureBand? = null,
     val manualBandDay: Long = 0,
+    /** Saved place the weather is for. */
+    val activePlaceId: Long? = null,
 ) {
     fun manualBandFor(day: LocalDate): TemperatureBand? = manualBand.takeIf { manualBandDay == day.toEpochDay() }
 }
@@ -50,6 +52,7 @@ class SettingsRepository(context: Context) {
     fun setUnit(unit: TempUnit) = write { copy(unit = unit) }
     fun setWeatherEnabled(enabled: Boolean) = write { copy(weatherEnabled = enabled) }
     fun setSort(sort: SortOrder) = write { copy(sort = sort) }
+    fun setActivePlace(id: Long?) = write { copy(activePlaceId = id) }
     fun setManualBand(band: TemperatureBand?, day: LocalDate) =
         write { copy(manualBand = band, manualBandDay = day.toEpochDay()) }
 
@@ -63,6 +66,7 @@ class SettingsRepository(context: Context) {
                     putString(K_SORT, new.sort.name)
                     putString(K_MANUAL_BAND, new.manualBand?.name)
                     putLong(K_MANUAL_DAY, new.manualBandDay)
+                    putLong(K_PLACE, new.activePlaceId ?: -1L)
                 }
             }
         }
@@ -75,6 +79,7 @@ class SettingsRepository(context: Context) {
         sort = enumOr(prefs.getString(K_SORT, null), SortOrder.NEWEST),
         manualBand = prefs.getString(K_MANUAL_BAND, null)?.let { runCatching { TemperatureBand.valueOf(it) }.getOrNull() },
         manualBandDay = prefs.getLong(K_MANUAL_DAY, 0),
+        activePlaceId = prefs.getLong(K_PLACE, -1L).takeIf { it > 0 },
     )
 
     private fun defaultUnit() =
@@ -91,6 +96,7 @@ class SettingsRepository(context: Context) {
         const val K_SORT = "sort"
         const val K_MANUAL_BAND = "manual_band"
         const val K_MANUAL_DAY = "manual_band_day"
+        const val K_PLACE = "active_place"
     }
 }
 

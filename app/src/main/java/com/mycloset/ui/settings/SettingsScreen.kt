@@ -1,9 +1,6 @@
 package com.mycloset.ui.settings
 
-import android.Manifest
 import androidx.activity.compose.LocalActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -38,6 +35,7 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.Sell
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Thermostat
@@ -78,10 +76,12 @@ import com.mycloset.data.AppLanguage
 import com.mycloset.data.AppLocale
 import com.mycloset.data.AppSettings
 import com.mycloset.data.OutfitRepository
+import com.mycloset.data.PlaceRepository
 import com.mycloset.data.SettingsRepository
 import com.mycloset.data.TempUnit
 import com.mycloset.data.ThemeMode
 import com.mycloset.data.WeatherRepository
+import com.mycloset.data.model.Place
 import com.mycloset.data.model.Tag
 import com.mycloset.ui.components.ClosetChip
 import com.mycloset.ui.components.FieldLabel
@@ -92,6 +92,7 @@ import com.mycloset.ui.components.SoftIconButton
 import com.mycloset.ui.components.closetViewModel
 import com.mycloset.ui.components.pressable
 import com.mycloset.ui.editor.TagNameDialog
+import com.mycloset.ui.places.PlacesSheet
 import com.mycloset.ui.theme.ClosetTheme
 import com.mycloset.ui.theme.ClosetType
 import com.mycloset.ui.theme.OceanColors
@@ -106,21 +107,25 @@ data class SettingsUiState(
     val settings: AppSettings = AppSettings(),
     val tags: List<Tag> = emptyList(),
     val usage: Map<Long, Int> = emptyMap(),
-)
+    val places: List<Place> = emptyList(),
+) {
+    val activePlace: Place? get() = places.firstOrNull { it.id == settings.activePlaceId } ?: places.firstOrNull()
+}
 
 class SettingsViewModel(
     private val repo: OutfitRepository,
     private val settings: SettingsRepository,
     private val weather: WeatherRepository,
+    places: PlaceRepository,
 ) : ViewModel() {
 
-    val state: StateFlow<SettingsUiState> = combine(settings.settings, repo.tags, repo.tagUsage) { s, t, u ->
-        SettingsUiState(s, t, u)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState(settings.settings.value))
+    val state: StateFlow<SettingsUiState> =
+        combine(settings.settings, repo.tags, repo.tagUsage, places.places) { s, t, u, p ->
+            SettingsUiState(s, t, u, p)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState(settings.settings.value))
 
     fun setTheme(mode: ThemeMode) = settings.setTheme(mode)
     fun setUnit(unit: TempUnit) = settings.setUnit(unit)
-    fun hasLocationPermission() = weather.hasPermission()
 
     fun setWeather(enabled: Boolean) {
         settings.setWeatherEnabled(enabled)
@@ -140,7 +145,7 @@ class SettingsViewModel(
 
 @Composable
 fun SettingsScreen() {
-    val vm = closetViewModel { c, _ -> SettingsViewModel(c.outfits, c.settings, c.weather) }
+    val vm = closetViewModel { c, _ -> SettingsViewModel(c.outfits, c.settings, c.weather, c.places) }
     val state by vm.state.collectAsStateWithLifecycle()
     val c = ClosetTheme.colors
     val context = LocalContext.current
@@ -150,11 +155,8 @@ fun SettingsScreen() {
     var showLanguage by rememberSaveable { mutableStateOf(false) }
     var showTags by rememberSaveable { mutableStateOf(false) }
     var showLicenses by rememberSaveable { mutableStateOf(false) }
+    var showPlaces by rememberSaveable { mutableStateOf(false) }
     val language = remember { AppLocale.current(context) }
-
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) vm.setWeather(true)
-    }
 
     Column(
         Modifier
@@ -190,11 +192,8 @@ fun SettingsScreen() {
                 stringResource(R.string.settings_weather),
                 subtitle = stringResource(R.string.settings_weather_body),
                 onClick = {
-                    when {
-                        s.weatherEnabled -> vm.setWeather(false)
-                        vm.hasLocationPermission() -> vm.setWeather(true)
-                        else -> permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
-                    }
+                    vm.setWeather(!s.weatherEnabled)
+                    if (!s.weatherEnabled && state.places.isEmpty()) showPlaces = true
                 },
             ) {
                 Switch(
@@ -210,6 +209,13 @@ fun SettingsScreen() {
                     ),
                 )
             }
+            Divider()
+            SettingRow(
+                Icons.Rounded.Place,
+                stringResource(R.string.settings_places),
+                subtitle = state.activePlace?.name ?: stringResource(R.string.settings_places_none),
+                onClick = { showPlaces = true },
+            ) { Chevron() }
             Divider()
             SettingRow(Icons.Rounded.Thermostat, stringResource(R.string.settings_units)) {
                 Segmented(
@@ -254,6 +260,9 @@ fun SettingsScreen() {
     }
     if (showTags) {
         TagsSheet(state, vm, onDismiss = { showTags = false })
+    }
+    if (showPlaces) {
+        PlacesSheet(onDismiss = { showPlaces = false })
     }
     if (showLicenses) {
         LicensesDialog(onDismiss = { showLicenses = false })

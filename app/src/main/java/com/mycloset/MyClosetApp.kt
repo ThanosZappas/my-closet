@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import com.mycloset.data.OutfitRepository
 import com.mycloset.data.PhotoStorage
+import com.mycloset.data.PlaceRepository
 import com.mycloset.data.SettingsRepository
 import com.mycloset.data.WeatherRepository
 import com.mycloset.data.db.AppDatabase
@@ -20,7 +21,8 @@ class AppContainer(context: Context) {
     val photos = PhotoStorage(context)
     val outfits = OutfitRepository(database.outfitDao(), photos)
     val settings = SettingsRepository(context)
-    val weather = WeatherRepository(context, settings, scope)
+    val places = PlaceRepository(context, database.placeDao())
+    val weather = WeatherRepository(context, settings, places, scope)
 }
 
 class MyClosetApp : Application() {

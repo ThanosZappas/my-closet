@@ -99,6 +99,7 @@ import com.mycloset.container
 import com.mycloset.data.model.Occasion
 import com.mycloset.data.model.Season
 import com.mycloset.data.model.TemperatureBand
+import com.mycloset.ui.common.formatStars
 import com.mycloset.ui.common.icon
 import com.mycloset.ui.common.label
 import com.mycloset.ui.components.ClosetChip
@@ -234,8 +235,12 @@ fun EditorScreen(onClose: () -> Unit, onSaved: (id: Long, isNew: Boolean) -> Uni
                 Spacer(Modifier.height(24.dp))
                 Row(verticalAlignment = Alignment.Bottom) {
                     Column(Modifier.weight(1f)) {
-                        FieldLabel(stringResource(R.string.editor_rating))
-                        StarRating(d.rating, size = 28.dp, spacing = 4.dp, onChange = vm::setRating)
+                        FieldLabel(
+                            stringResource(R.string.editor_rating),
+                            hint = if (d.rating > 0) formatStars(d.rating) else null,
+                            modifier = Modifier.padding(end = 18.dp),
+                        )
+                        StarRating(d.rating, size = 30.dp, spacing = 3.dp, onChange = vm::setRating)
                     }
                     Box(Modifier.width(1.dp).height(56.dp).background(c.line))
                     Spacer(Modifier.width(18.dp))
@@ -571,7 +576,13 @@ fun InputBox(
 }
 
 @Composable
-fun TagNameDialog(title: String, initial: String, onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
+fun TagNameDialog(
+    title: String,
+    initial: String,
+    onConfirm: (String) -> Unit,
+    onDismiss: () -> Unit,
+    placeholder: String = stringResource(R.string.tag_dialog_hint),
+) {
     val c = ClosetTheme.colors
     var name by rememberSaveable { mutableStateOf(initial) }
     val focus = remember { FocusRequester() }
@@ -585,7 +596,7 @@ fun TagNameDialog(title: String, initial: String, onConfirm: (String) -> Unit, o
             InputBox(
                 value = name,
                 onChange = { name = it.take(30) },
-                placeholder = stringResource(R.string.tag_dialog_hint),
+                placeholder = placeholder,
                 singleLine = true,
                 focusRequester = focus,
                 onDone = { if (name.isNotBlank()) onConfirm(name.trim()) },

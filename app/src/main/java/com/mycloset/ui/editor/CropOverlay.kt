@@ -6,10 +6,13 @@ import android.graphics.RectF
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -56,9 +59,13 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -69,54 +76,127 @@ import com.mycloset.ui.components.GlassIconButton
 import com.mycloset.ui.components.pressable
 import com.mycloset.ui.theme.ClosetTheme
 import com.mycloset.ui.theme.ClosetType
+import kotlin.math.abs
+import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/** Pan/zoom state of the photo behind a fixed 3:4 frame. */
-private class CropState {
-    var zoom by mutableFloatStateOf(1f)
-    var offset by mutableStateOf(Offset.Zero)
-    // Layout facts, refreshed on every composition of the canvas.
-    var frame = Rect.Zero
-    var baseScale = 1f
-    var imageSize = Size.Zero
+private const val RATIO = 3f / 4f // width / height of the crop frame
 
-    fun displayed(): Size = Size(imageSize.width * baseScale * zoom, imageSize.height * baseScale * zoom)
+private enum class Grip { TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT, FRAME, IMAGE }
 
-    fun clamp(o: Offset, z: Float): Offset {
-        val w = imageSize.width * baseScale * z
-        val h = imageSize.height * baseScale * z
-        val mx = max(0f, (w - frame.width) / 2)
-        val my = max(0f, (h - frame.height) / 2)
-        return Offset(o.x.coerceIn(-mx, mx), o.y.coerceIn(-my, my))
+/**
+ * The photo (pan + zoom) under a 3:4 frame the user can move and resize by its corners.
+ * All values are in canvas pixels.
+ */
+private class CropState(private val imageW: Float, private val imageH: Float) {
+    var scale by mutableFloatStateOf(1f)
+    var origin by mutableStateOf(Offset.Zero) // top-left of the drawn photo
+    var frame by mutableStateOf(Rect.Zero)
+    private var area = Rect.Zero // where the frame may go
+    private var fitScale = 1f
+    var minFrameWidth = 120f
+
+    val imageRect: Rect get() = Rect(origin, Size(imageW * scale, imageH * scale))
+
+    /** Photo fitted inside [area], frame as large as possible and centred on it. */
+    fun reset(area: Rect) {
+        this.area = area
+        fitScale = min(area.width / imageW, area.height / imageH)
+        scale = fitScale
+        origin = Offset(area.center.x - imageW * scale / 2, area.center.y - imageH * scale / 2)
+        val bounds = imageRect
+        val w = min(bounds.width, bounds.height * RATIO)
+        frame = Rect(Offset(bounds.center.x - w / 2, bounds.center.y - w / RATIO / 2), Size(w, w / RATIO))
     }
 
-    fun transform(centroid: Offset, pan: Offset, gestureZoom: Float) {
-        val newZoom = (zoom * gestureZoom).coerceIn(1f, 6f)
-        val factor = newZoom / zoom
-        val fromCenter = centroid - frame.center
-        // Keep the point under the fingers in place while zooming.
-        val next = fromCenter - (fromCenter - offset) * factor + pan
-        offset = clamp(next, newZoom)
-        zoom = newZoom
+    /** The frame must stay on the photo and inside the visible area. */
+    private fun allowed(): Rect = imageRect.intersect(area)
+
+    fun hit(p: Offset, cornerRadius: Float): Grip {
+        val corners = listOf(
+            Grip.TOP_LEFT to frame.topLeft, Grip.TOP_RIGHT to frame.topRight,
+            Grip.BOTTOM_LEFT to frame.bottomLeft, Grip.BOTTOM_RIGHT to frame.bottomRight,
+        )
+        corners.minByOrNull { (_, c) -> hypot(c.x - p.x, c.y - p.y) }
+            ?.takeIf { (_, c) -> hypot(c.x - p.x, c.y - p.y) <= cornerRadius }
+            ?.let { return it.first }
+        return if (frame.contains(p)) Grip.FRAME else Grip.IMAGE
     }
 
-    fun reset() {
-        zoom = 1f
-        offset = Offset.Zero
+    fun moveFrame(delta: Offset) {
+        val a = allowed()
+        val moved = frame.translate(delta)
+        val dx = when {
+            moved.left < a.left -> a.left - moved.left
+            moved.right > a.right -> a.right - moved.right
+            else -> 0f
+        }
+        val dy = when {
+            moved.top < a.top -> a.top - moved.top
+            moved.bottom > a.bottom -> a.bottom - moved.bottom
+            else -> 0f
+        }
+        frame = moved.translate(dx, dy)
     }
 
-    /** The frame as fractions of the (rotated) image. */
+    /** Resizes from [grip], keeping the opposite corner fixed and the 3:4 ratio. */
+    fun resize(grip: Grip, finger: Offset) {
+        val a = allowed()
+        val anchor = when (grip) {
+            Grip.TOP_LEFT -> frame.bottomRight
+            Grip.TOP_RIGHT -> frame.bottomLeft
+            Grip.BOTTOM_LEFT -> frame.topRight
+            Grip.BOTTOM_RIGHT -> frame.topLeft
+            else -> return
+        }
+        val left = grip == Grip.TOP_LEFT || grip == Grip.BOTTOM_LEFT
+        val top = grip == Grip.TOP_LEFT || grip == Grip.TOP_RIGHT
+        // Follow whichever direction the finger moved further.
+        val wanted = max(abs(finger.x - anchor.x), abs(finger.y - anchor.y) * RATIO)
+        val maxW = min(
+            if (left) anchor.x - a.left else a.right - anchor.x,
+            (if (top) anchor.y - a.top else a.bottom - anchor.y) * RATIO,
+        )
+        val w = wanted.coerceIn(min(minFrameWidth, maxW), maxW)
+        val h = w / RATIO
+        val l = if (left) anchor.x - w else anchor.x
+        val t = if (top) anchor.y - h else anchor.y
+        frame = Rect(l, t, l + w, t + h)
+    }
+
+    fun panImage(delta: Offset) {
+        origin = clampOrigin(origin + delta, scale)
+    }
+
+    fun zoom(centroid: Offset, pan: Offset, factor: Float) {
+        // Never smaller than what still covers the frame.
+        val minScale = max(frame.width / imageW, frame.height / imageH)
+        val newScale = (scale * factor).coerceIn(max(minScale, fitScale * 0.5f), fitScale * 8f)
+        val f = newScale / scale
+        val next = centroid - (centroid - origin) * f + pan
+        scale = newScale
+        origin = clampOrigin(next, newScale)
+    }
+
+    /** Keeps the frame fully on the photo. */
+    private fun clampOrigin(o: Offset, s: Float): Offset {
+        val w = imageW * s
+        val h = imageH * s
+        val x = o.x.coerceIn(frame.right - w, frame.left)
+        val y = o.y.coerceIn(frame.bottom - h, frame.top)
+        return Offset(x, y)
+    }
+
+    /** The frame as fractions of the (rotated) photo. */
     fun cropFractions(): RectF {
-        val d = displayed()
-        val left = frame.center.x + offset.x - d.width / 2
-        val top = frame.center.y + offset.y - d.height / 2
+        val img = imageRect
         return RectF(
-            ((frame.left - left) / d.width).coerceIn(0f, 1f),
-            ((frame.top - top) / d.height).coerceIn(0f, 1f),
-            ((frame.right - left) / d.width).coerceIn(0f, 1f),
-            ((frame.bottom - top) / d.height).coerceIn(0f, 1f),
+            ((frame.left - img.left) / img.width).coerceIn(0f, 1f),
+            ((frame.top - img.top) / img.height).coerceIn(0f, 1f),
+            ((frame.right - img.left) / img.width).coerceIn(0f, 1f),
+            ((frame.bottom - img.top) / img.height).coerceIn(0f, 1f),
         )
     }
 }
@@ -125,83 +205,110 @@ private class CropState {
 fun CropOverlay(file: String, onCancel: () -> Unit, onDone: (quarterTurns: Int, crop: RectF) -> Unit) {
     val context = LocalContext.current
     val density = LocalDensity.current
+    val haptics = LocalHapticFeedback.current
     var source by remember(file) { mutableStateOf<Bitmap?>(null) }
     LaunchedEffect(file) { source = runCatching { context.container.photos.loadPreview(file) }.getOrNull() }
     var turns by rememberSaveable(file) { mutableIntStateOf(0) }
     val image: ImageBitmap? = remember(source, turns) { source?.let { rotate(it, turns).asImageBitmap() } }
-    val crop = remember(image) { CropState() }
+    val crop = remember(image) { image?.let { CropState(it.width.toFloat(), it.height.toFloat()) } }
+    var canvasSize by remember { mutableStateOf(IntSize.Zero) }
+    var activeGrip by remember { mutableStateOf<Grip?>(null) }
     val accent = ClosetTheme.colors.fab
     val onAccent = ClosetTheme.colors.onFab
+    val margin = with(density) { 22.dp.toPx() }
+
+    fun area() = Rect(margin, margin, canvasSize.width - margin, canvasSize.height - margin)
+
+    LaunchedEffect(crop, canvasSize) {
+        if (crop != null && canvasSize != IntSize.Zero) {
+            crop.minFrameWidth = with(density) { 96.dp.toPx() }
+            crop.reset(area())
+        }
+    }
 
     BackHandler(onBack = onCancel)
 
     Box(Modifier.fillMaxSize().background(Color(0xFF0C0C0C))) {
-        if (image == null) {
+        if (image == null || crop == null) {
             CircularProgressIndicator(color = Color.White, modifier = Modifier.align(Alignment.Center))
         } else {
-            BoxWithConstraints(
+            val cornerPx = with(density) { 6.dp.toPx() }
+            val grabRadius = with(density) { 40.dp.toPx() }
+            Canvas(
                 Modifier
                     .fillMaxSize()
                     .statusBarsPadding()
                     .navigationBarsPadding()
-                    .padding(top = 72.dp, bottom = 132.dp),
+                    .padding(top = 72.dp, bottom = 132.dp)
+                    .onSizeChanged { canvasSize = it }
+                    .pointerInput(crop) {
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            val grip = crop.hit(down.position, grabRadius)
+                            activeGrip = grip
+                            if (grip != Grip.IMAGE && grip != Grip.FRAME) {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            }
+                            var pinching = false
+                            do {
+                                val event = awaitPointerEvent()
+                                val pressed = event.changes.count { it.pressed }
+                                if (pressed >= 2) {
+                                    pinching = true
+                                    activeGrip = Grip.IMAGE
+                                    crop.zoom(event.calculateCentroid(), event.calculatePan(), event.calculateZoom())
+                                } else if (!pinching) {
+                                    val change = event.changes.firstOrNull { it.id == down.id } ?: event.changes.first()
+                                    when (grip) {
+                                        Grip.FRAME -> crop.moveFrame(change.positionChange())
+                                        Grip.IMAGE -> crop.panImage(change.positionChange())
+                                        else -> crop.resize(grip, change.position)
+                                    }
+                                }
+                                event.changes.forEach { if (it.positionChange() != Offset.Zero) it.consume() }
+                            } while (event.changes.any { it.pressed })
+                            activeGrip = null
+                        }
+                    },
             ) {
-                val w = constraints.maxWidth.toFloat()
-                val h = constraints.maxHeight.toFloat()
-                val margin = with(density) { 22.dp.toPx() }
-                val fw = min(w - 2 * margin, (h - 2 * margin) * 3f / 4f)
-                val fh = fw * 4f / 3f
-                crop.frame = Rect(Offset((w - fw) / 2, (h - fh) / 2), Size(fw, fh))
-                crop.imageSize = Size(image.width.toFloat(), image.height.toFloat())
-                crop.baseScale = max(fw / image.width, fh / image.height)
-                val cornerPx = with(density) { 6.dp.toPx() }
-
-                Canvas(
-                    Modifier
-                        .fillMaxSize()
-                        .pointerInput(crop) {
-                            detectTransformGestures { centroid, pan, zoom, _ -> crop.transform(centroid, pan, zoom) }
-                        },
-                ) {
-                    val frame = crop.frame
-                    val d = crop.displayed()
-                    val left = frame.center.x + crop.offset.x - d.width / 2
-                    val top = frame.center.y + crop.offset.y - d.height / 2
-                    drawImage(
-                        image,
-                        dstOffset = IntOffset(left.roundToInt(), top.roundToInt()),
-                        dstSize = IntSize(d.width.roundToInt(), d.height.roundToInt()),
-                        filterQuality = FilterQuality.High,
-                    )
-                    val outside = Path().apply {
-                        fillType = PathFillType.EvenOdd
-                        addRect(Rect(Offset.Zero, size))
-                        addRoundRect(RoundRect(frame, CornerRadius(cornerPx)))
-                    }
-                    drawPath(outside, Color.Black.copy(alpha = 0.64f))
-                    val thin = 1.dp.toPx()
-                    for (i in 1..2) {
-                        val x = frame.left + frame.width * i / 3
-                        val y = frame.top + frame.height * i / 3
-                        drawLine(Color.White.copy(alpha = 0.22f), Offset(x, frame.top), Offset(x, frame.bottom), thin)
-                        drawLine(Color.White.copy(alpha = 0.22f), Offset(frame.left, y), Offset(frame.right, y), thin)
-                    }
-                    drawRoundRect(
-                        Color.White.copy(alpha = 0.85f), frame.topLeft, frame.size,
-                        CornerRadius(cornerPx), style = Stroke(1.5.dp.toPx()),
-                    )
-                    val len = 22.dp.toPx()
-                    val stroke = 3.5.dp.toPx()
-                    val inset = stroke / 2
-                    listOf(
-                        frame.topLeft + Offset(-inset, -inset) to Offset(1f, 1f),
-                        frame.topRight + Offset(inset, -inset) to Offset(-1f, 1f),
-                        frame.bottomLeft + Offset(-inset, inset) to Offset(1f, -1f),
-                        frame.bottomRight + Offset(inset, inset) to Offset(-1f, -1f),
-                    ).forEach { (p, dir) ->
-                        drawLine(Color.White, p, p + Offset(len * dir.x, 0f), stroke, StrokeCap.Round)
-                        drawLine(Color.White, p, p + Offset(0f, len * dir.y), stroke, StrokeCap.Round)
-                    }
+                val img = crop.imageRect
+                val frame = crop.frame
+                drawImage(
+                    image,
+                    dstOffset = IntOffset(img.left.roundToInt(), img.top.roundToInt()),
+                    dstSize = IntSize(img.width.roundToInt(), img.height.roundToInt()),
+                    filterQuality = FilterQuality.High,
+                )
+                val outside = Path().apply {
+                    fillType = PathFillType.EvenOdd
+                    addRect(Rect(Offset(-200f, -400f), Size(size.width + 400f, size.height + 800f)))
+                    addRoundRect(RoundRect(frame, CornerRadius(cornerPx)))
+                }
+                drawPath(outside, Color.Black.copy(alpha = if (activeGrip != null) 0.5f else 0.64f))
+                val thin = 1.dp.toPx()
+                val gridAlpha = if (activeGrip != null) 0.45f else 0.2f
+                for (i in 1..2) {
+                    val x = frame.left + frame.width * i / 3
+                    val y = frame.top + frame.height * i / 3
+                    drawLine(Color.White.copy(alpha = gridAlpha), Offset(x, frame.top), Offset(x, frame.bottom), thin)
+                    drawLine(Color.White.copy(alpha = gridAlpha), Offset(frame.left, y), Offset(frame.right, y), thin)
+                }
+                drawRoundRect(
+                    Color.White.copy(alpha = 0.9f), frame.topLeft, frame.size,
+                    CornerRadius(cornerPx), style = Stroke(1.5.dp.toPx()),
+                )
+                val len = 24.dp.toPx()
+                val stroke = 4.dp.toPx()
+                val inset = stroke / 2
+                listOf(
+                    Triple(Grip.TOP_LEFT, frame.topLeft + Offset(-inset, -inset), Offset(1f, 1f)),
+                    Triple(Grip.TOP_RIGHT, frame.topRight + Offset(inset, -inset), Offset(-1f, 1f)),
+                    Triple(Grip.BOTTOM_LEFT, frame.bottomLeft + Offset(-inset, inset), Offset(1f, -1f)),
+                    Triple(Grip.BOTTOM_RIGHT, frame.bottomRight + Offset(inset, inset), Offset(-1f, -1f)),
+                ).forEach { (grip, p, dir) ->
+                    val color = if (activeGrip == grip) accent else Color.White
+                    drawLine(color, p, p + Offset(len * dir.x, 0f), stroke, StrokeCap.Round)
+                    drawLine(color, p, p + Offset(0f, len * dir.y), stroke, StrokeCap.Round)
                 }
             }
         }
@@ -222,7 +329,7 @@ fun CropOverlay(file: String, onCancel: () -> Unit, onDone: (quarterTurns: Int, 
                     .height(42.dp)
                     .clip(RoundedCornerShape(50))
                     .background(accent)
-                    .pressable { if (image != null) onDone(turns, crop.cropFractions()) }
+                    .pressable { if (crop != null) onDone(turns, crop.cropFractions()) }
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -240,7 +347,9 @@ fun CropOverlay(file: String, onCancel: () -> Unit, onDone: (quarterTurns: Int, 
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 CropTool(Icons.Rounded.Rotate90DegreesCw, stringResource(R.string.crop_rotate)) { turns = (turns + 1) % 4 }
-                CropTool(Icons.Rounded.RestartAlt, stringResource(R.string.crop_reset)) { crop.reset() }
+                CropTool(Icons.Rounded.RestartAlt, stringResource(R.string.crop_reset)) {
+                    if (crop != null && canvasSize != IntSize.Zero) crop.reset(area())
+                }
             }
         }
     }

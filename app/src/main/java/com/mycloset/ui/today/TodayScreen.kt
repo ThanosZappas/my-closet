@@ -1,8 +1,5 @@
 package com.mycloset.ui.today
 
-import android.Manifest
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -33,6 +30,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AddLocationAlt
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CloudQueue
@@ -46,6 +45,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -68,6 +70,7 @@ import com.mycloset.data.model.OutfitSummary
 import com.mycloset.data.model.TemperatureBand
 import com.mycloset.ui.closet.bleed
 import com.mycloset.ui.common.degrees
+import com.mycloset.ui.common.formatStars
 import com.mycloset.ui.common.icon
 import com.mycloset.ui.common.label
 import com.mycloset.ui.common.labelWithUnit
@@ -83,6 +86,7 @@ import com.mycloset.ui.components.SelectTile
 import com.mycloset.ui.components.closetViewModel
 import com.mycloset.ui.components.pressable
 import com.mycloset.ui.components.softShadow
+import com.mycloset.ui.places.PlacesSheet
 import com.mycloset.ui.theme.ClosetTheme
 import com.mycloset.ui.theme.ClosetType
 import com.mycloset.ui.theme.Serif
@@ -93,15 +97,14 @@ import java.util.Locale
 
 @Composable
 fun TodayScreen(onOpen: (Long) -> Unit, onAdd: () -> Unit) {
-    val vm = closetViewModel { c, _ -> TodayViewModel(c.outfits, c.settings, c.weather) }
+    val vm = closetViewModel { c, _ -> TodayViewModel(c.outfits, c.settings, c.weather, c.places) }
     val state by vm.state.collectAsStateWithLifecycle()
     val c = ClosetTheme.colors
+    var showPlaces by rememberSaveable { mutableStateOf(false) }
 
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) vm.enableWeather() else vm.refreshWeather()
-    }
     fun turnOnWeather() {
-        if (vm.hasLocationPermission()) vm.enableWeather() else permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        vm.enableWeather()
+        if (state.placeName == null) showPlaces = true
     }
     LifecycleResumeEffect(Unit) {
         vm.refreshWeather()
@@ -135,13 +138,21 @@ fun TodayScreen(onOpen: (Long) -> Unit, onAdd: () -> Unit) {
         if (state.weatherEnabled && reading != null) {
             WeatherHero(
                 weather = reading,
+                place = state.placeName,
+                onPlace = { showPlaces = true },
                 unit = state.unit,
                 refreshing = state.weatherState is WeatherState.Loading,
                 failed = state.weatherState is WeatherState.Failed,
                 onRefresh = { vm.refreshWeather(force = true) },
             )
         } else {
-            ManualConditions(state, onPick = vm::setManualBand, onTurnOn = ::turnOnWeather, onRetry = { vm.refreshWeather(true) })
+            ManualConditions(
+                state,
+                onPick = vm::setManualBand,
+                onTurnOn = ::turnOnWeather,
+                onAddPlace = { showPlaces = true },
+                onRetry = { vm.refreshWeather(true) },
+            )
         }
 
         if (!state.loading && !state.hasOutfits) {
@@ -193,10 +204,20 @@ fun TodayScreen(onOpen: (Long) -> Unit, onAdd: () -> Unit) {
         }
         Spacer(Modifier.height(150.dp))
     }
+
+    if (showPlaces) PlacesSheet(onDismiss = { showPlaces = false })
 }
 
 @Composable
-private fun WeatherHero(weather: Weather, unit: TempUnit, refreshing: Boolean, failed: Boolean, onRefresh: () -> Unit) {
+private fun WeatherHero(
+    weather: Weather,
+    place: String?,
+    onPlace: () -> Unit,
+    unit: TempUnit,
+    refreshing: Boolean,
+    failed: Boolean,
+    onRefresh: () -> Unit,
+) {
     val c = ClosetTheme.colors
     val shape = RoundedCornerShape(28.dp)
     val text = c.heroText
@@ -221,10 +242,18 @@ private fun WeatherHero(weather: Weather, unit: TempUnit, refreshing: Boolean, f
             modifier = Modifier.align(Alignment.TopEnd).padding(20.dp).size(58.dp),
         )
         Column(Modifier.padding(20.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.LocationOn, null, tint = text.copy(alpha = 0.75f), modifier = Modifier.size(14.dp))
+            Row(
+                Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(text.copy(alpha = 0.12f))
+                    .pressable(onClick = onPlace)
+                    .padding(start = 8.dp, end = 6.dp, top = 5.dp, bottom = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.LocationOn, null, tint = text.copy(alpha = 0.85f), modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(4.dp))
-                Eyebrow(weather.place ?: stringResource(R.string.weather_your_location), color = text.copy(alpha = 0.75f))
+                Eyebrow(place ?: stringResource(R.string.weather_your_location), color = text.copy(alpha = 0.9f))
+                Icon(Icons.Rounded.ExpandMore, stringResource(R.string.weather_change_place), tint = text.copy(alpha = 0.85f), modifier = Modifier.size(16.dp))
             }
             Spacer(Modifier.height(8.dp))
             Text(
@@ -283,18 +312,23 @@ private fun ManualConditions(
     state: TodayUiState,
     onPick: (TemperatureBand) -> Unit,
     onTurnOn: () -> Unit,
+    onAddPlace: () -> Unit,
     onRetry: () -> Unit,
 ) {
     val c = ClosetTheme.colors
     val ws = state.weatherState
     SectionCard(padding = 18.dp) {
-        Text(stringResource(R.string.weather_manual_title), style = ClosetType.section, color = c.text)
+        val noPlace = state.weatherEnabled && ws is WeatherState.NoPlace
+        Text(
+            stringResource(if (noPlace) R.string.weather_no_place_title else R.string.weather_manual_title),
+            style = ClosetType.section,
+            color = c.text,
+        )
         Spacer(Modifier.height(4.dp))
         val body = when {
             !state.weatherEnabled -> stringResource(R.string.weather_manual_body)
-            ws is WeatherState.NeedsPermission -> stringResource(R.string.weather_permission_body)
+            noPlace -> stringResource(R.string.weather_no_place_body)
             ws is WeatherState.Loading -> stringResource(R.string.weather_loading)
-            ws is WeatherState.Failed && ws.noLocation -> stringResource(R.string.weather_no_location)
             ws is WeatherState.Failed -> stringResource(R.string.weather_failed)
             else -> stringResource(R.string.weather_manual_body)
         }
@@ -308,7 +342,7 @@ private fun ManualConditions(
         Spacer(Modifier.height(12.dp))
         val (icon, label, action) = when {
             !state.weatherEnabled -> Triple(Icons.Rounded.CloudQueue, stringResource(R.string.weather_turn_on), onTurnOn)
-            ws is WeatherState.NeedsPermission -> Triple(Icons.Rounded.LocationOn, stringResource(R.string.weather_allow), onTurnOn)
+            noPlace -> Triple(Icons.Rounded.AddLocationAlt, stringResource(R.string.places_add), onAddPlace)
             ws is WeatherState.Loading -> Triple(null, null, {})
             else -> Triple(Icons.Rounded.Refresh, stringResource(R.string.action_retry), onRetry)
         }
@@ -379,7 +413,7 @@ private fun PickCard(
             val last = outfit.lastWorn?.let { stringResource(R.string.today_last_worn, relativeDay(it).lowercaseFirst()) }
                 ?: stringResource(R.string.today_never_worn)
             Text(
-                last + if (outfit.rating > 0) " · ★ ${outfit.rating}" else "",
+                last + if (outfit.rating > 0) " · ★ ${formatStars(outfit.rating)}" else "",
                 style = ClosetType.label,
                 color = Color.White.copy(alpha = 0.82f),
             )

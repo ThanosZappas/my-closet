@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mycloset.R
 import com.mycloset.data.model.OutfitSummary
+import com.mycloset.ui.common.formatStars
 import com.mycloset.ui.common.metaLine
 import com.mycloset.ui.components.GlassIconButton
 import com.mycloset.ui.components.OutfitPhoto
@@ -101,7 +102,7 @@ fun OutfitCard(
                 Spacer(Modifier.width(6.dp))
                 Icon(Icons.Rounded.Star, null, tint = c.star, modifier = Modifier.size(13.dp))
                 Spacer(Modifier.width(2.dp))
-                Text("${outfit.rating}", style = ClosetType.caption, color = c.text2)
+                Text(formatStars(outfit.rating), style = ClosetType.caption, color = c.text2)
             }
         }
         val meta = metaLine(outfit.seasons, outfit.occasions)

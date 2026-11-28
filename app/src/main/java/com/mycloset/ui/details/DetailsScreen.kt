@@ -100,6 +100,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mycloset.R
 import com.mycloset.data.model.OutfitDetail
 import com.mycloset.data.model.Wear
+import com.mycloset.ui.common.formatStars
 import com.mycloset.ui.common.icon
 import com.mycloset.ui.common.label
 import com.mycloset.ui.common.labelWithUnit
@@ -411,7 +412,11 @@ private fun DetailsBody(
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         Eyebrow(stringResource(R.string.details_added, mediumDate(added)), Modifier.weight(1f))
-        if (o.rating > 0) StarRating(o.rating, size = 15.dp)
+        if (o.rating > 0) {
+            StarRating(o.rating, size = 15.dp)
+            Spacer(Modifier.width(6.dp))
+            Text(formatStars(o.rating), style = ClosetType.caption, color = c.text2)
+        }
     }
     Spacer(Modifier.height(6.dp))
     Text(

@@ -154,7 +154,7 @@
     <string name="crop_title">Πλαισίωσε τη φωτογραφία</string>
     <string name="crop_rotate">Περιστροφή</string>
     <string name="crop_reset">Επαναφορά</string>
-    <string name="crop_hint">Τσίμπησε και σύρε για να πλαισιώσεις</string>
+    <string name="crop_hint">Σύρε το πλαίσιο ή τις γωνίες του · τσίμπησε για ζουμ</string>
 
     <!-- Today -->
     <string name="greeting_morning">Καλημέρα</string>
@@ -177,11 +177,8 @@
     <string name="weather_manual_title">Πώς είναι ο καιρός έξω;</string>
     <string name="weather_manual_body">Διάλεξε τις σημερινές συνθήκες ή ενεργοποίησε τον ζωντανό καιρό.</string>
     <string name="weather_turn_on">Ενεργοποίηση ζωντανού καιρού</string>
-    <string name="weather_allow">Να επιτρέπεται η τοποθεσία</string>
-    <string name="weather_permission_body">Ο ζωντανός καιρός χρειάζεται την κατά προσέγγιση τοποθεσία σου.</string>
     <string name="weather_loading">Έλεγχος καιρού…</string>
     <string name="weather_failed">Δεν ήταν δυνατή η λήψη του καιρού</string>
-    <string name="weather_no_location">Δεν βρέθηκε η τοποθεσία σου</string>
     <string name="weather_clear">Αίθριος</string>
     <string name="weather_partly_cloudy">Λίγα σύννεφα</string>
     <string name="weather_cloudy">Συννεφιά</string>
@@ -244,4 +241,26 @@
     <string name="tag_unused">Δεν χρησιμοποιείται ακόμα</string>
     <string name="tag_delete_title">Διαγραφή «%1$s»;</string>
     <string name="tag_delete_body">Θα αφαιρεθεί από όλα τα σύνολα.</string>
+
+    <!-- Weather places -->
+    <string name="places_title">Τοποθεσίες καιρού</string>
+    <string name="places_body">Ο καιρός ακολουθεί την τοποθεσία που επιλέγεις. Κάθε τοποθεσία αποθηκεύεται μία φορά, με ακρίβεια περίπου 1 χλμ.</string>
+    <string name="places_empty">Δεν υπάρχουν τοποθεσίες ακόμα. Πρόσθεσε εκεί που βρίσκεσαι ή αναζήτησε μια πόλη.</string>
+    <string name="places_add">Προσθήκη τοποθεσίας</string>
+    <string name="places_use_current">Η τρέχουσα τοποθεσία μου</string>
+    <string name="places_locating">Εντοπισμός τοποθεσίας…</string>
+    <string name="places_locate_failed">Δεν βρέθηκε η τοποθεσία σου. Δοκίμασε την αναζήτηση.</string>
+    <string name="places_search_hint">Αναζήτηση πόλης</string>
+    <string name="places_no_results">Δεν βρέθηκαν τοποθεσίες</string>
+    <string name="places_search_failed">Η αναζήτηση χρειάζεται σύνδεση στο διαδίκτυο</string>
+    <string name="places_name_title">Όνομα τοποθεσίας</string>
+    <string name="places_name_hint">Σπίτι</string>
+    <string name="places_rename">Μετονομασία τοποθεσίας</string>
+    <string name="places_delete_title">Διαγραφή «%1$s»;</string>
+    <string name="places_delete_body">Δεν θα βλέπεις πια τον καιρό της.</string>
+    <string name="weather_no_place_title">Για ποια τοποθεσία;</string>
+    <string name="weather_no_place_body">Αποθήκευσε μια τοποθεσία μία φορά: εκεί που βρίσκεσαι ή μια πόλη από αναζήτηση.</string>
+    <string name="weather_change_place">Αλλαγή τοποθεσίας</string>
+    <string name="settings_places">Τοποθεσίες καιρού</string>
+    <string name="settings_places_none">Καμία αποθηκευμένη τοποθεσία</string>
 </resources>

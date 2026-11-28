@@ -70,7 +70,7 @@ object OutfitPicker {
     private fun score(o: OutfitSummary, band: TemperatureBand?, season: Season, today: LocalDate): Double {
         val daysRested = o.lastWorn?.let { ChronoUnit.DAYS.between(it, today).toDouble() } ?: 45.0
         val rest = min(daysRested, 45.0) / 45.0
-        val rating = if (o.rating == 0) 0.6 else o.rating / 5.0
+        val rating = if (o.rating == 0) 0.6 else o.rating / 10.0
         val exact = if (fitsExactly(o, band, season)) 0.15 else 0.0
         val favorite = if (o.favorite) 0.08 else 0.0
         val wornRecently = if (daysRested < 2) -1.0 else 0.0
@@ -107,7 +107,7 @@ fun computeStats(
     return Stats(
         outfitCount = outfits.size,
         wearCount = inPeriod.size,
-        averageRating = rated.takeIf { it.isNotEmpty() }?.map { it.rating }?.average(),
+        averageRating = rated.takeIf { it.isNotEmpty() }?.map { it.rating / 2.0 }?.average(),
         mostWorn = counts.entries
             .mapNotNull { (id, n) -> byId[id]?.let { it to n } }
             .sortedWith(compareByDescending<Pair<OutfitSummary, Int>> { it.second }.thenBy { it.first.name })

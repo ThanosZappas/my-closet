@@ -10,6 +10,15 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -276,9 +285,14 @@ fun SelectTile(
     }
 }
 
+/**
+ * Stars in half steps ([halves] 0–10). Editable when [onChange] is set: tap the left half of
+ * a star for x.5, the right half for a whole star, tap the current value again to clear,
+ * or slide a finger across.
+ */
 @Composable
 fun StarRating(
-    rating: Int,
+    halves: Int,
     modifier: Modifier = Modifier,
     size: Dp = 16.dp,
     spacing: Dp = 2.dp,
@@ -286,29 +300,68 @@ fun StarRating(
 ) {
     val c = ClosetTheme.colors
     val haptics = LocalHapticFeedback.current
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(spacing)) {
+    val density = LocalDensity.current
+    var dragging by remember { mutableStateOf<Int?>(null) }
+    val shown = dragging ?: halves
+    val currentHalves by rememberUpdatedState(halves)
+    val change by rememberUpdatedState(onChange)
+
+    fun valueAt(x: Float): Int {
+        val starPx = with(density) { size.toPx() }
+        val pitch = starPx + with(density) { spacing.toPx() }
+        val star = (x / pitch).toInt().coerceIn(0, 4)
+        val within = ((x - star * pitch) / starPx).coerceIn(0f, 1f)
+        return star * 2 + if (within < 0.5f) 1 else 2
+    }
+
+    val input = if (onChange == null) Modifier else Modifier
+        .pointerInput(Unit) {
+            detectTapGestures { offset ->
+                val v = valueAt(offset.x)
+                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                change?.invoke(if (v == currentHalves) 0 else v)
+            }
+        }
+        .pointerInput(Unit) {
+            detectHorizontalDragGestures(
+                onDragStart = { dragging = valueAt(it.x) },
+                onDragEnd = { dragging?.let { v -> change?.invoke(v) }; dragging = null },
+                onDragCancel = { dragging = null },
+            ) { pointer, _ ->
+                val v = valueAt(pointer.position.x)
+                if (v != dragging) {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    dragging = v
+                }
+            }
+        }
+
+    Row(modifier.then(input), horizontalArrangement = Arrangement.spacedBy(spacing)) {
         for (i in 1..5) {
-            val filled = i <= rating
-            val tint by animateColorAsState(if (filled) c.star else c.starOff, label = "star")
+            val full = shown >= i * 2
+            val half = shown == i * 2 - 1
             val scale by animateFloatAsState(
-                if (filled) 1f else 0.9f,
+                if (full || half) 1f else 0.9f,
                 spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessMediumLow),
                 label = "starScale",
             )
-            Icon(
-                Icons.Rounded.Star,
-                contentDescription = null,
-                tint = tint,
-                modifier = Modifier
-                    .size(size)
-                    .graphicsLayer { scaleX = scale; scaleY = scale }
-                    .then(
-                        if (onChange != null) Modifier.pressable(scaleDown = 0.8f) {
-                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            onChange(if (rating == i) 0 else i)
-                        } else Modifier,
-                    ),
-            )
+            Box(Modifier.size(size).graphicsLayer { scaleX = scale; scaleY = scale }) {
+                Icon(Icons.Rounded.Star, null, tint = c.starOff, modifier = Modifier.matchParentSize())
+                if (full || half) {
+                    Icon(
+                        Icons.Rounded.Star,
+                        null,
+                        tint = c.star,
+                        modifier = Modifier
+                            .matchParentSize()
+                            .then(
+                                if (half) Modifier.drawWithContent {
+                                    clipRect(right = this.size.width / 2) { this@drawWithContent.drawContent() }
+                                } else Modifier,
+                            ),
+                    )
+                }
+            }
         }
     }
 }

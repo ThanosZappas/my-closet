@@ -156,7 +156,7 @@
     <string name="crop_title">Frame your photo</string>
     <string name="crop_rotate">Rotate</string>
     <string name="crop_reset">Reset</string>
-    <string name="crop_hint">Pinch and drag to frame</string>
+    <string name="crop_hint">Drag the frame or its corners · pinch to zoom</string>
 
     <!-- Today -->
     <string name="greeting_morning">Good morning</string>
@@ -179,11 +179,8 @@
     <string name="weather_manual_title">What\'s it like outside?</string>
     <string name="weather_manual_body">Pick today\'s conditions, or turn on live weather.</string>
     <string name="weather_turn_on">Turn on live weather</string>
-    <string name="weather_allow">Allow location</string>
-    <string name="weather_permission_body">Live weather needs your approximate location.</string>
     <string name="weather_loading">Checking the weather…</string>
     <string name="weather_failed">Couldn\'t get the weather</string>
-    <string name="weather_no_location">Couldn\'t find your location</string>
     <string name="weather_clear">Clear</string>
     <string name="weather_partly_cloudy">Partly cloudy</string>
     <string name="weather_cloudy">Cloudy</string>
@@ -250,4 +247,26 @@
     <string name="tag_unused">Not used yet</string>
     <string name="tag_delete_title">Delete \"%1$s\"?</string>
     <string name="tag_delete_body">It will be removed from every outfit.</string>
+
+    <!-- Weather places -->
+    <string name="places_title">Weather places</string>
+    <string name="places_body">Weather follows the place you pick. Each place is saved once, rounded to about 1 km.</string>
+    <string name="places_empty">No places yet. Add where you are now, or search a city.</string>
+    <string name="places_add">Add place</string>
+    <string name="places_use_current">Use my current location</string>
+    <string name="places_locating">Finding your location…</string>
+    <string name="places_locate_failed">Couldn\'t get your location. Try searching instead.</string>
+    <string name="places_search_hint">Search a city</string>
+    <string name="places_no_results">No places found</string>
+    <string name="places_search_failed">Searching needs an internet connection</string>
+    <string name="places_name_title">Name this place</string>
+    <string name="places_name_hint">Home</string>
+    <string name="places_rename">Rename place</string>
+    <string name="places_delete_title">Delete \"%1$s\"?</string>
+    <string name="places_delete_body">You won\'t see weather for it anymore.</string>
+    <string name="weather_no_place_title">Where\'s your weather?</string>
+    <string name="weather_no_place_body">Save a place once: where you are now, or a city you search.</string>
+    <string name="weather_change_place">Change place</string>
+    <string name="settings_places">Weather places</string>
+    <string name="settings_places_none">No place saved yet</string>
 </resources>

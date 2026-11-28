@@ -19,7 +19,7 @@ data class OutfitEntity(
     val seasons: Int,
     val occasions: Int,
     val layers: Int,
-    /** 0 = not rated, otherwise 1–5. */
+    /** In half stars: 0 = not rated, 1 = ½ … 10 = 5 stars. */
     val rating: Int,
     val favorite: Boolean,
     val createdAt: Long,
@@ -85,4 +85,16 @@ data class OutfitRow(
     val wornCount: Int,
     val lastWornDay: Long?,
     val coverFile: String?,
+)
+
+/** A saved weather location; coordinates rounded to about 1 km. */
+@Entity(tableName = "places")
+data class PlaceEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    /** e.g. "Thessaloniki, Greece"; null for a saved current location without a lookup. */
+    val detail: String?,
+    val latitude: Double,
+    val longitude: Double,
+    val createdAt: Long,
 )

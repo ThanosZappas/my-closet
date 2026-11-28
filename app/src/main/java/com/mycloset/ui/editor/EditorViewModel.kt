@@ -98,7 +98,7 @@ class EditorViewModel(
     fun toggle(season: Season) = edit { copy(seasons = seasons.toggle(season)) }
     fun toggle(occasion: Occasion) = edit { copy(occasions = occasions.toggle(occasion)) }
     fun toggleTag(id: Long) = edit { copy(tagIds = tagIds.toggle(id)) }
-    fun setRating(rating: Int) = edit { copy(rating = rating.coerceIn(0, 5)) }
+    fun setRating(halves: Int) = edit { copy(rating = halves.coerceIn(0, 10)) }
     fun setLayers(layers: Int) = edit { copy(layers = layers.coerceIn(1, 5)) }
     fun makeCover(file: String) = edit { copy(photos = listOf(file) + (photos - file)) }
     fun removePhoto(file: String) = edit { copy(photos = photos - file) }
