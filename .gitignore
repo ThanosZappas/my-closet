@@ -11,3 +11,7 @@ captures/
 .cxx/
 keystore.properties
 *.jks
+
+# Private planning documents (kept locally, not published)
+*.docx
+*.odt
