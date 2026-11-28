@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyCloset — design preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Serif+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+  :root { --serif: 'Noto Serif Display', Georgia, serif; --sans: 'Manrope', system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #E9E6E2; font-family: var(--sans); color: #1d1b1a; -webkit-font-smoothing: antialiased; }
+  .page { max-width: 1520px; margin: 0 auto; padding: 40px 24px 80px; }
+  .page-head { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-end; justify-content: space-between; margin-bottom: 28px; }
+  .page-head h1 { font-family: var(--serif); font-weight: 500; font-size: 44px; margin: 0; letter-spacing: -0.5px; }
+  .page-head p { margin: 6px 0 0; color: #6b6560; font-size: 15px; }
+  .palettes { display: flex; gap: 20px; flex-wrap: wrap; }
+  .pal { background: #fff; border-radius: 18px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05); }
+  .pal b { display: block; font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: #6b6560; margin-bottom: 10px; font-weight: 700; }
+  .sw { display: flex; gap: 6px; }
+  .sw span { width: 46px; height: 46px; border-radius: 12px; position: relative; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
+  .sw span em { position: absolute; bottom: -18px; left: 0; right: 0; text-align: center; font-style: normal; font-size: 10px; color: #8a837d; }
+  .pal .sw { margin-bottom: 18px; }
+  .seg { display: inline-flex; background: #fff; border-radius: 999px; padding: 4px; box-shadow: 0 1px 2px rgba(0,0,0,.05); margin-bottom: 26px; }
+  .seg button { border: 0; background: transparent; font: 600 14px var(--sans); padding: 10px 18px; border-radius: 999px; color: #6b6560; cursor: pointer; }
+  .seg button.on { background: #1d1b1a; color: #fff; }
+  .board { display: flex; flex-wrap: wrap; gap: 44px 28px; }
+  .group h2 { font: 700 12px var(--sans); letter-spacing: 1.4px; text-transform: uppercase; color: #6b6560; margin: 0 0 14px 6px; }
+  .group h2 span { font-weight: 500; letter-spacing: 0; text-transform: none; color: #9a928b; margin-left: 8px; font-size: 13px; }
+  .pair { display: flex; gap: 24px; }
+  body.only-wine .ocean, body.only-ocean .wine { display: none; }
+
+  .phone { width: 340px; height: 736px; border-radius: 50px; padding: 9px; background: #111; box-shadow: 0 2px 4px rgba(0,0,0,.12), 0 30px 60px -20px rgba(40,20,10,.45), inset 0 0 0 1.5px #2b2b2b; flex: none; }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 42px; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--sans); }
+  .statusbar { position: absolute; top: 0; left: 0; right: 0; height: 38px; padding: 12px 26px 0; display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; z-index: 20; color: var(--status, var(--text)); }
+  .statusbar .ic { display: flex; gap: 5px; font-size: 15px; }
+  .cam { position: absolute; top: 12px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #0a0a0a; z-index: 21; }
+  .gesture { position: absolute; bottom: 7px; left: 50%; width: 110px; margin-left: -55px; height: 4px; border-radius: 4px; background: var(--text); opacity: .35; z-index: 30; }
+  .content { position: absolute; inset: 0; padding: 44px 18px 0; overflow: hidden; }
+
+  .wine {
+    --bg: #220802; --bg-2: #250902; --surface: #38040E; --surface-2: #640D14; --primary: #800E13; --on-primary: #F6EEE3;
+    --text: #F6EEE3; --text-2: rgba(246,238,227,.70); --text-3: rgba(246,238,227,.45); --line: rgba(246,238,227,.11);
+    --field: rgba(246,238,227,.05); --chip-bg: transparent; --chip-on-bg: #800E13; --chip-on-text: #F6EEE3; --chip-on-line: #800E13;
+    --star: #F6EEE3; --star-off: rgba(246,238,227,.22); --heart: #F6EEE3; --accent: #F6EEE3; --accent-soft: rgba(246,238,227,.08);
+    --hero: linear-gradient(155deg, #800E13 0%, #640D14 38%, #38040E 72%, #250902 100%);
+    --nav-bg: rgba(56,4,14,.82); --fab-bg: #800E13; --fab-fg: #F6EEE3; --fab-ring: #220802;
+    --bar: #800E13; --bar-2: #640D14; --bar-3: #38040E; --track: rgba(246,238,227,.08); --dot-on: #800E13;
+    --card: #2a0a05; --card-line: rgba(246,238,227,.08); --btn-2-bg: rgba(246,238,227,.07);
+    --hero-text: #F6EEE3; --cta-on-photo-bg: #F6EEE3; --cta-on-photo-fg: #38040E; --danger: #F6EEE3;
+    --shadow: 0 10px 30px -12px rgba(0,0,0,.7);
+  }
+  .ocean {
+    --bg: #F6FBFD; --bg-2: #FFFFFF; --surface: #FFFFFF; --surface-2: rgba(104,197,219,.16); --primary: #02182B; --on-primary: #FFFFFF;
+    --text: #02182B; --text-2: rgba(2,24,43,.64); --text-3: rgba(2,24,43,.42); --line: rgba(2,24,43,.09);
+    --field: #FFFFFF; --chip-bg: #FFFFFF; --chip-on-bg: rgba(1,151,246,.11); --chip-on-text: #02182B; --chip-on-line: #0197F6;
+    --star: #D7263D; --star-off: rgba(2,24,43,.15); --heart: #D7263D; --accent: #0197F6; --accent-soft: rgba(1,151,246,.10);
+    --hero: linear-gradient(145deg, #02182B 0%, #0A4E7C 45%, #0197F6 100%);
+    --nav-bg: rgba(255,255,255,.86); --fab-bg: #0197F6; --fab-fg: #FFFFFF; --fab-ring: #F6FBFD;
+    --bar: #0197F6; --bar-2: #68C5DB; --bar-3: #448FA3; --track: rgba(2,24,43,.06); --dot-on: #0197F6;
+    --card: #FFFFFF; --card-line: rgba(2,24,43,.07); --btn-2-bg: rgba(2,24,43,.05);
+    --hero-text: #FFFFFF; --cta-on-photo-bg: #FFFFFF; --cta-on-photo-fg: #02182B; --danger: #D7263D;
+    --shadow: 0 12px 30px -14px rgba(2,24,43,.28);
+  }
+
+  .eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--text-3); }
+  .title { font-family: var(--serif); font-weight: 500; font-size: 34px; letter-spacing: -0.4px; line-height: 1.05; margin: 4px 0 0; }
+  .h2 { font-family: var(--serif); font-weight: 500; font-size: 19px; letter-spacing: -0.1px; }
+  .row { display: flex; align-items: center; }
+  .between { justify-content: space-between; }
+  .iconbtn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--btn-2-bg); color: var(--text); font-size: 19px; flex: none; position: relative; }
+  .glass { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(20,10,8,.32); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #fff; font-size: 18px; border: 1px solid rgba(255,255,255,.18); }
+  .badge { position: absolute; top: 4px; right: 4px; min-width: 15px; height: 15px; border-radius: 8px; background: var(--fab-bg); color: var(--fab-fg); font-size: 9px; font-weight: 800; display: grid; place-items: center; padding: 0 3px; box-shadow: 0 0 0 2px var(--bg); }
+
+  .search { flex: 1; height: 46px; border-radius: 16px; background: var(--field); border: 1px solid var(--line); display: flex; align-items: center; gap: 10px; padding: 0 14px; color: var(--text-3); font-size: 14px; font-weight: 500; }
+  .search i { font-size: 18px; color: var(--text-2); }
+  .chips { display: flex; gap: 8px; overflow: hidden; margin: 14px -18px 0; padding: 0 18px; }
+  .chip { flex: none; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--chip-bg); color: var(--text-2); font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .chip i { font-size: 15px; }
+  .chip.on { background: var(--chip-on-bg); color: var(--chip-on-text); border-color: var(--chip-on-line); }
+  .chip.dash { border-style: dashed; color: var(--text-3); }
+  .chip .n { font-weight: 700; opacity: .65; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; margin-top: 12px; }
+  .card .ph { position: relative; aspect-ratio: 3/4; border-radius: 22px; overflow: hidden; background: var(--surface); box-shadow: var(--shadow); }
+  .card .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card .ph .fav { position: absolute; top: 9px; right: 9px; width: 30px; height: 30px; font-size: 15px; }
+  .card .ph .worn { position: absolute; left: 9px; bottom: 9px; height: 24px; padding: 0 9px; border-radius: 999px; background: rgba(20,10,8,.38); backdrop-filter: blur(12px); color: #fff; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; border: 1px solid rgba(255,255,255,.16); }
+  .card .nm { margin-top: 9px; font-size: 13.5px; font-weight: 700; letter-spacing: -0.1px; display: flex; justify-content: space-between; align-items: center; }
+  .card .nm .r { font-size: 11.5px; font-weight: 700; color: var(--text-2); display: inline-flex; align-items: center; gap: 3px; }
+  .card .nm .r i { color: var(--star); font-size: 12px; }
+  .card .mt { margin-top: 2px; font-size: 11.5px; color: var(--text-3); font-weight: 600; }
+  .fill-heart { color: var(--heart); }
+
+  .nav { position: absolute; left: 14px; right: 14px; bottom: 20px; height: 66px; border-radius: 33px; background: var(--nav-bg); backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4); border: 1px solid var(--line); display: flex; align-items: center; justify-content: space-around; padding: 0 6px; z-index: 25; box-shadow: 0 18px 40px -16px rgba(0,0,0,.45); }
+  .nav .it { width: 54px; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--text-3); font-size: 10px; font-weight: 700; }
+  .nav .it i { font-size: 22px; }
+  .nav .it.on { color: var(--text); }
+  .nav .it.on::after { content: ''; width: 4px; height: 4px; border-radius: 2px; background: var(--accent); margin-top: 1px; }
+  .nav .fab { width: 58px; height: 58px; border-radius: 50%; background: var(--fab-bg); color: var(--fab-fg); display: grid; place-items: center; font-size: 26px; margin-top: -26px; box-shadow: 0 0 0 6px var(--fab-ring), 0 14px 26px -8px rgba(0,0,0,.5); }
+
+  .hero-photo { position: absolute; top: 0; left: 0; right: 0; height: 372px; }
+  .hero-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .hero-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.32) 0%, rgba(0,0,0,0) 26%); }
+  .hero-top { position: absolute; top: 46px; left: 16px; right: 16px; display: flex; justify-content: space-between; z-index: 5; }
+  .hero-top .g2 { display: flex; gap: 8px; }
+  .pager { position: absolute; top: 318px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; z-index: 5; }
+  .pager span { width: 6px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.55); }
+  .pager span.on { width: 18px; background: #fff; }
+  .sheet { position: absolute; top: 342px; left: 0; right: 0; bottom: 0; background: var(--bg); border-radius: 30px 30px 0 0; padding: 22px 20px 0; box-shadow: 0 -10px 30px -10px rgba(0,0,0,.35); }
+  .sheet .grab { width: 36px; height: 4px; border-radius: 2px; background: var(--line); margin: -10px auto 12px; }
+  .stars { display: inline-flex; gap: 2px; color: var(--star); font-size: 15px; }
+  .stars .off { color: var(--star-off); }
+  .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+  .tag { height: 30px; padding: 0 11px; border-radius: 10px; background: var(--accent-soft); color: var(--text); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+  .tag i { font-size: 14px; color: var(--text-2); }
+  .wearcard { margin-top: 16px; border-radius: 24px; background: var(--card); border: 1px solid var(--card-line); padding: 16px; box-shadow: var(--shadow); }
+  .big { font-family: var(--serif); font-size: 42px; font-weight: 500; line-height: 1; letter-spacing: -1px; }
+  .lbl { font-size: 11.5px; font-weight: 600; color: var(--text-3); }
+  .val { font-size: 13.5px; font-weight: 700; margin-top: 2px; }
+  .days { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; margin: 14px 0; }
+  .days span { aspect-ratio: 1; border-radius: 5px; background: var(--track); }
+  .days span.on { background: var(--dot-on); }
+  .btn { height: 50px; border-radius: 17px; background: var(--primary); color: var(--on-primary); font-weight: 700; font-size: 14.5px; display: flex; align-items: center; justify-content: center; gap: 8px; letter-spacing: .1px; }
+  .btn i { font-size: 19px; }
+  .btn.ghost { background: var(--btn-2-bg); color: var(--text); }
+  .notes { margin-top: 16px; font-size: 13px; line-height: 1.55; color: var(--text-2); }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+  .topbar .h { font-family: var(--serif); font-size: 21px; font-weight: 500; }
+  .textbtn { font-size: 14px; font-weight: 800; color: var(--accent); }
+  .strip { display: flex; gap: 10px; margin: 16px -18px 0; padding: 0 18px; }
+  .strip .p { flex: none; width: 104px; height: 138px; border-radius: 18px; overflow: hidden; position: relative; box-shadow: var(--shadow); }
+  .strip .p img { width: 100%; height: 100%; object-fit: cover; }
+  .strip .p .cover { position: absolute; left: 7px; bottom: 7px; height: 20px; padding: 0 7px; border-radius: 6px; background: rgba(255,255,255,.92); color: #111; font-size: 9.5px; font-weight: 800; display: flex; align-items: center; letter-spacing: .4px; text-transform: uppercase; }
+  .strip .p .crop { position: absolute; right: 7px; top: 7px; width: 26px; height: 26px; font-size: 14px; }
+  .strip .add { flex: none; width: 104px; height: 138px; border-radius: 18px; border: 1.5px dashed var(--line); display: flex; flex-direction: column; justify-content: center; gap: 0; color: var(--text-2); }
+  .strip .add div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 700; }
+  .strip .add div + div { border-top: 1.5px dashed var(--line); }
+  .strip .add i { font-size: 20px; color: var(--accent); }
+  .field { margin-top: 16px; }
+  .field .fl { font-size: 11.5px; font-weight: 700; color: var(--text-3); display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .field .fl span { font-weight: 600; }
+  .input { height: 48px; border-radius: 15px; background: var(--field); border: 1px solid var(--line); padding: 0 14px; display: flex; align-items: center; font-size: 14.5px; font-weight: 600; }
+  .input.focus { border: 1.5px solid var(--accent); }
+  .caret { width: 1.5px; height: 18px; background: var(--accent); margin-left: 1px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+  .tile { height: 64px; border-radius: 15px; border: 1px solid var(--line); background: var(--chip-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--text-2); }
+  .tile i { font-size: 19px; }
+  .tile.on { background: var(--chip-on-bg); color: var(--chip-on-text); border-color: var(--chip-on-line); }
+  .wrapchips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .stepper { display: flex; align-items: center; gap: 4px; background: var(--field); border: 1px solid var(--line); border-radius: 14px; padding: 4px; }
+  .stepper span { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 16px; }
+  .stepper span.b { background: var(--btn-2-bg); }
+  .stepper b { min-width: 26px; text-align: center; font-size: 16px; font-family: var(--serif); font-weight: 600; }
+  .layers { display: flex; flex-direction: column; gap: 3px; }
+  .field.row .stepper { margin-left: 4px; }
+  .layers span { height: 6px; border-radius: 3px; background: var(--bar); }
+  .savebar { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 18px 26px; background: linear-gradient(180deg, transparent, var(--bg) 45%); z-index: 6; }
+
+  .weather { position: relative; margin-top: 16px; border-radius: 26px; background: var(--hero); color: var(--hero-text); padding: 18px 18px 16px; overflow: hidden; box-shadow: var(--shadow); }
+  .weather .glow { position: absolute; right: -30px; top: -40px; width: 170px; height: 170px; border-radius: 50%; background: radial-gradient(circle, rgba(104,197,219,.55), transparent 70%); }
+  .wine .weather .glow { background: radial-gradient(circle, rgba(246,238,227,.18), transparent 70%); }
+  .weather .temp { font-family: var(--serif); font-size: 60px; font-weight: 400; line-height: .9; letter-spacing: -2px; }
+  .weather .big-ic { position: absolute; right: 18px; top: 16px; font-size: 54px; opacity: .92; }
+  .weather .pill { height: 28px; padding: 0 11px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.22); font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+  .pick { position: relative; margin-top: 12px; height: 272px; border-radius: 28px; overflow: hidden; box-shadow: var(--shadow); }
+  .pick img { width: 100%; height: 100%; object-fit: cover; }
+  .pick .scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(10,4,3,.82) 100%); }
+  .ocean .pick .scrim { background: linear-gradient(180deg, rgba(2,24,43,0) 35%, rgba(2,24,43,.86) 100%); }
+  .pick .info { position: absolute; left: 18px; right: 18px; bottom: 16px; color: #fff; }
+  .pick .info .n { font-family: var(--serif); font-size: 26px; font-weight: 500; letter-spacing: -.3px; }
+  .pick .info .m { font-size: 12px; font-weight: 600; opacity: .82; margin-top: 2px; }
+  .pick .match { position: absolute; top: 14px; left: 14px; height: 28px; padding: 0 11px; border-radius: 999px; background: rgba(255,255,255,.92); color: #111; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; }
+  .ctarow { display: flex; gap: 8px; margin-top: 12px; }
+  .ctarow .cta { flex: 1; height: 46px; border-radius: 15px; background: var(--cta-on-photo-bg); color: var(--cta-on-photo-fg); font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 7px; }
+  .ctarow .glass { width: 46px; height: 46px; border-radius: 15px; }
+  .mini { display: flex; gap: 10px; margin-top: 10px; }
+  .mini .m { flex: none; width: 92px; }
+  .mini .m div { width: 92px; height: 120px; border-radius: 16px; overflow: hidden; }
+  .mini .m img { width: 100%; height: 100%; object-fit: cover; }
+  .mini .m p { margin: 6px 0 0; font-size: 11.5px; font-weight: 700; }
+  .mini .m small { font-size: 10.5px; color: var(--text-3); font-weight: 600; }
+
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+  .metric { border-radius: 20px; background: var(--card); border: 1px solid var(--card-line); padding: 13px 12px; }
+  .metric .v { font-family: var(--serif); font-size: 28px; font-weight: 500; letter-spacing: -.5px; line-height: 1; }
+  .metric .k { font-size: 11px; font-weight: 700; color: var(--text-3); margin-top: 6px; }
+  .panel { margin-top: 10px; border-radius: 22px; background: var(--card); border: 1px solid var(--card-line); padding: 14px; }
+  .rank { display: flex; align-items: center; gap: 11px; padding: 6px 0; }
+  .rank .t { width: 38px; height: 50px; border-radius: 11px; overflow: hidden; flex: none; }
+  .rank .t img { width: 100%; height: 100%; object-fit: cover; }
+  .rank .c { flex: 1; }
+  .rank .c b { font-size: 13px; display: block; }
+  .rank .tr { height: 6px; border-radius: 3px; background: var(--track); margin-top: 7px; overflow: hidden; }
+  .rank .tr span { display: block; height: 100%; border-radius: 3px; background: var(--bar); }
+  .rank .x { font-family: var(--serif); font-size: 17px; font-weight: 600; }
+  .bars { display: flex; align-items: flex-end; gap: 14px; height: 104px; margin-top: 10px; padding: 0 6px; }
+  .bars div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+  .bars span { width: 100%; border-radius: 10px 10px 6px 6px; background: var(--bar); }
+  .bars small { font-size: 10.5px; font-weight: 700; color: var(--text-3); }
+  .bars em { font-style: normal; font-size: 11px; font-weight: 800; }
+
+  .themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .th { border-radius: 18px; border: 1.5px solid var(--line); padding: 7px; text-align: center; font-size: 11.5px; font-weight: 700; color: var(--text-2); background: var(--card); }
+  .th.on { border-color: var(--accent); color: var(--text); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .th .pv { height: 74px; border-radius: 12px; margin-bottom: 7px; position: relative; overflow: hidden; }
+  .th .pv i { position: absolute; left: 8px; right: 8px; height: 6px; border-radius: 3px; }
+  .list { margin-top: 10px; border-radius: 22px; background: var(--card); border: 1px solid var(--card-line); overflow: hidden; }
+  .li { display: flex; align-items: center; gap: 12px; padding: 13px 14px; }
+  .li + .li { border-top: 1px solid var(--line); }
+  .li .ico { width: 34px; height: 34px; border-radius: 11px; background: var(--accent-soft); display: grid; place-items: center; font-size: 17px; color: var(--accent); flex: none; }
+  .li .tx { flex: 1; font-size: 13.5px; font-weight: 700; }
+  .li .tx small { display: block; font-size: 11px; font-weight: 600; color: var(--text-3); margin-top: 1px; }
+  .li .vv { font-size: 12.5px; font-weight: 600; color: var(--text-2); display: flex; align-items: center; gap: 2px; }
+  .toggle { width: 44px; height: 26px; border-radius: 13px; background: var(--primary); position: relative; }
+  .ocean .toggle { background: #0197F6; }
+  .toggle::after { content: ''; position: absolute; right: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; }
+  .section-h { display: flex; justify-content: space-between; align-items: baseline; margin-top: 20px; }
+  .section-h .more { font-size: 12px; font-weight: 700; color: var(--text-2); display: inline-flex; align-items: center; gap: 3px; }
+  .notes-card { margin-top: 14px; font-size: 12.5px; color: var(--text-3); text-align: center; padding: 0 20px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>MyCloset</h1>
+      <p>Design preview · six key screens in both themes</p>
+    </div>
+    <div class="palettes">
+      <div class="pal">
+        <b>Wine · dark</b>
+        <div class="sw">
+          <span style="background:#220802"><em>bg</em></span>
+          <span style="background:#250902"><em>nav</em></span>
+          <span style="background:#38040E"><em>surface</em></span>
+          <span style="background:#640D14"><em>select</em></span>
+          <span style="background:#800E13"><em>primary</em></span>
+          <span style="background:#F6EEE3"><em>text</em></span>
+        </div>
+      </div>
+      <div class="pal">
+        <b>Ocean · light</b>
+        <div class="sw">
+          <span style="background:#FFFFFF"><em>surface</em></span>
+          <span style="background:#68C5DB"><em>sky</em></span>
+          <span style="background:#448FA3"><em>cyan</em></span>
+          <span style="background:#0197F6"><em>accent</em></span>
+          <span style="background:#D7263D"><em>crimson</em></span>
+          <span style="background:#02182B"><em>primary</em></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="seg" id="seg">
+    <button class="on" data-m="">Side by side</button>
+    <button data-m="only-wine">Wine only</button>
+    <button data-m="only-ocean">Ocean only</button>
+  </div>
+  <div class="board" id="board"></div>
+</div>
+
+<script>
+const IMG = id => `https://images.unsplash.com/photo-${id}?w=520&h=693&fit=crop&q=80&auto=format`;
+const O = [
+  { n: 'Weekend denim', id: '1739384879592-79903b12b2a6', r: 4.5, w: 12, m: 'Spring · Casual', fav: true },
+  { n: 'Gallery afternoon', id: '1761896904104-334cad0f5d3b', r: 5.0, w: 8, m: 'Autumn · Semi-formal' },
+  { n: 'Autumn layers', id: '1632469188022-b5db09a70fbc', r: 5.0, w: 15, m: 'Autumn · Casual', fav: true },
+  { n: 'Easy basics', id: '1467043237213-65f2da53396f', r: 3.5, w: 21, m: 'All year · Casual' },
+  { n: 'Linen and loafers', id: '1761896898277-5141377f2a12', r: 4.0, w: 5, m: 'Summer · Semi-formal' },
+  { n: 'Night in red', id: '1608680480325-d3ec3cdf7e60', r: 5.0, w: 3, m: 'Winter · Formal', fav: true },
+  { n: 'Studio session', id: '1548606703-580672e56c26', r: 4.0, w: 9, m: 'All year · Exercise' },
+  { n: 'Soft neutrals', id: '1525507119028-ed4c629a60a3', r: 4.0, w: 0, m: 'Spring · Casual' },
+];
+const status = (light) => `<div class="statusbar" ${light ? 'style="--status:#fff"' : ''}><span>9:41</span><span class="ic"><i class="ti ti-antenna-bars-5"></i><i class="ti ti-wifi"></i><i class="ti ti-battery-3"></i></span></div><div class="cam"></div>`;
+const nav = (on) => `<div class="nav">
+  ${[['ti-hanger','Closet'],['ti-sun','Today']].map(([i,l])=>`<div class="it ${on===l?'on':''}"><i class="ti ${i}"></i>${l}</div>`).join('')}
+  <div class="fab"><i class="ti ti-plus"></i></div>
+  ${[['ti-chart-donut-3','Stats'],['ti-settings','Settings']].map(([i,l])=>`<div class="it ${on===l?'on':''}"><i class="ti ${i}"></i>${l}</div>`).join('')}
+</div><div class="gesture"></div>`;
+const stars = (r, size) => { let s = ''; for (let i = 1; i <= 5; i++) s += `<i class="ti ti-star${r >= i ? '-filled' : (r >= i - .5 ? '-half-filled' : '')} ${r >= i - .5 ? '' : 'off'}"></i>`; return `<span class="stars" style="${size ? 'font-size:' + size + 'px' : ''}">${s}</span>`; };
+
+const closet = () => `${status()}<div class="content">
+  <div class="row between" style="margin-top:6px">
+    <div><div class="eyebrow">24 outfits</div><div class="title">My closet</div></div>
+    <div class="iconbtn"><i class="ti ti-arrows-sort"></i></div>
+  </div>
+  <div class="row" style="gap:8px;margin-top:16px">
+    <div class="search"><i class="ti ti-search"></i>Search outfits</div>
+    <div class="iconbtn" style="width:46px;height:46px;border-radius:16px;background:var(--field);border:1px solid var(--line)"><i class="ti ti-adjustments-horizontal"></i><span class="badge">2</span></div>
+  </div>
+  <div class="chips">
+    <span class="chip on">All <span class="n">24</span></span>
+    <span class="chip"><i class="ti ti-heart"></i>Favorites</span>
+    <span class="chip">Autumn</span><span class="chip">5–15°</span><span class="chip">Casual</span>
+  </div>
+  <div class="grid">${O.slice(0, 6).map(o => `<div class="card">
+    <div class="ph"><img src="${IMG(o.id)}" alt="">
+      <div class="glass fav"><i class="ti ti-heart${o.fav ? '-filled' : ''}"></i></div>
+      <div class="worn"><i class="ti ti-repeat" style="font-size:12px"></i>${o.w}×</div></div>
+    <div class="nm"><span>${o.n}</span><span class="r"><i class="ti ti-star-filled"></i>${o.r.toFixed(1)}</span></div>
+    <div class="mt">${o.m}</div></div>`).join('')}</div>
+</div>${nav('Closet')}`;
+
+const details = () => `${status(true)}
+  <div class="hero-photo"><img src="${IMG(O[2].id)}" alt=""></div>
+  <div class="hero-top"><div class="glass"><i class="ti ti-arrow-left"></i></div><div class="g2"><div class="glass"><i class="ti ti-heart-filled"></i></div><div class="glass"><i class="ti ti-dots-vertical"></i></div></div></div>
+  <div class="pager"><span class="on"></span><span></span><span></span></div>
+  <div class="sheet"><div class="grab"></div>
+    <div class="row between"><div class="eyebrow">Added 12 Oct 2026</div>${stars(5, 14)}</div>
+    <div class="title" style="font-size:30px;margin-top:6px">Autumn layers</div>
+    <div class="tags">
+      <span class="tag"><i class="ti ti-temperature"></i>5–15°C</span>
+      <span class="tag"><i class="ti ti-leaf"></i>Autumn</span>
+      <span class="tag"><i class="ti ti-plant-2"></i>Spring</span>
+      <span class="tag"><i class="ti ti-coffee"></i>Casual</span>
+      <span class="tag"><i class="ti ti-stack-2"></i>3 layers</span>
+    </div>
+    <div class="wearcard">
+      <div class="row between" style="align-items:flex-end">
+        <div class="row" style="gap:10px;align-items:flex-end"><div class="big">15</div><div class="lbl" style="padding-bottom:5px">times<br>worn</div></div>
+        <div style="text-align:right"><div class="lbl">Last worn</div><div class="val">3 days ago</div></div>
+      </div>
+      <div class="days">${[0,0,1,0,0,0,1,0,0,1,0,0,0,0].map(d => `<span class="${d ? 'on' : ''}"></span>`).join('')}</div>
+      <div class="btn"><i class="ti ti-check"></i>Wore it today</div>
+    </div>
+  </div><div class="gesture"></div>`;
+
+const add = () => `${status()}<div class="content">
+  <div class="topbar"><div class="iconbtn"><i class="ti ti-x"></i></div><div class="h">New outfit</div><div class="textbtn">Save</div></div>
+  <div class="strip">
+    <div class="add"><div><i class="ti ti-camera"></i>Camera</div><div><i class="ti ti-photo"></i>Gallery</div></div>
+    <div class="p"><img src="${IMG(O[2].id)}" alt=""><span class="cover">Cover</span><div class="glass crop"><i class="ti ti-crop"></i></div></div>
+    <div class="p"><img src="${IMG(O[0].id)}" alt=""><div class="glass crop"><i class="ti ti-crop"></i></div></div>
+  </div>
+  <div class="field"><div class="fl">Name <span>Optional</span></div><div class="input focus">Autumn layers<span class="caret"></span></div></div>
+  <div class="field"><div class="fl">Temperature <span>Pick any</span></div>
+    <div class="tiles">
+      <div class="tile"><i class="ti ti-snowflake"></i>Below 5°</div>
+      <div class="tile on"><i class="ti ti-wind"></i>5–15°</div>
+      <div class="tile"><i class="ti ti-sun-low"></i>15–25°</div>
+      <div class="tile"><i class="ti ti-sun"></i>Above 25°</div>
+    </div></div>
+  <div class="field"><div class="fl">Season</div>
+    <div class="wrapchips"><span class="chip">Winter</span><span class="chip on"><i class="ti ti-check"></i>Spring</span><span class="chip">Summer</span><span class="chip on"><i class="ti ti-check"></i>Autumn</span></div></div>
+  <div class="field"><div class="fl">Occasion and tags</div>
+    <div class="wrapchips"><span class="chip on"><i class="ti ti-check"></i>Casual</span><span class="chip">Exercise</span><span class="chip">Semi-formal</span><span class="chip">Formal</span><span class="chip on"><i class="ti ti-check"></i>Travel</span><span class="chip dash"><i class="ti ti-plus"></i>New tag</span></div></div>
+  <div class="field row between" style="margin-top:20px">
+    <div><div class="fl" style="margin:0">Rating</div><div style="margin-top:6px">${stars(4, 20)}</div></div>
+    <div style="width:1px;align-self:stretch;background:var(--line)"></div>
+    <div><div class="fl" style="margin:0">Layers</div><div class="layers" style="width:64px;margin-top:8px"><span></span><span style="opacity:.7"></span><span style="opacity:.45"></span></div></div>
+    <div class="stepper"><span class="b"><i class="ti ti-minus"></i></span><b>3</b><span class="b"><i class="ti ti-plus"></i></span></div>
+  </div>
+</div>
+<div class="savebar"><div class="btn"><i class="ti ti-check"></i>Save outfit</div></div><div class="gesture"></div>`;
+
+const today = () => `${status()}<div class="content">
+  <div style="margin-top:6px"><div class="eyebrow">Saturday, 28 November</div><div class="title">Good morning</div></div>
+  <div class="weather"><div class="glow"></div><i class="ti ti-cloud big-ic"></i>
+    <div class="temp">12°</div>
+    <div style="font-size:13px;font-weight:600;opacity:.85;margin-top:6px">Cloudy · feels like 10°</div>
+    <div class="row" style="gap:6px;margin-top:14px"><span class="pill"><i class="ti ti-wind"></i>Cool · 5–15°C</span><span class="pill">H 15° · L 7°</span></div>
+  </div>
+  <div class="section-h"><span class="h2">Today's pick</span><span class="more"><i class="ti ti-map-pin"></i>Your location</span></div>
+  <div class="pick"><img src="${IMG(O[1].id)}" alt=""><div class="scrim"></div>
+    <span class="match"><i class="ti ti-sparkles"></i>Fits today's weather</span>
+    <div class="info"><div class="n">Gallery afternoon</div><div class="m">Not worn in 3 weeks · ★ 5.0</div>
+      <div class="ctarow"><div class="cta"><i class="ti ti-check"></i>Wear this</div><div class="glass"><i class="ti ti-arrows-shuffle"></i></div><div class="glass"><i class="ti ti-arrow-up-right"></i></div></div></div>
+  </div>
+</div>${nav('Today')}`;
+
+const stats = () => `${status()}<div class="content">
+  <div class="row between" style="margin-top:6px"><div><div class="eyebrow">Last 90 days</div><div class="title">Insights</div></div><div class="chip" style="height:36px"><i class="ti ti-calendar"></i>90 days<i class="ti ti-chevron-down"></i></div></div>
+  <div class="metrics">
+    <div class="metric"><div class="v">24</div><div class="k">Outfits</div></div>
+    <div class="metric"><div class="v">186</div><div class="k">Wears</div></div>
+    <div class="metric"><div class="v">4.3</div><div class="k">Avg rating</div></div>
+  </div>
+  <div class="panel">
+    <div class="row between"><span class="h2" style="font-size:17px">Most worn</span><span class="more" style="font-size:12px;font-weight:700;color:var(--text-2)">See all</span></div>
+    ${[[3,21,100],[2,15,72],[0,12,58]].map(([i,c,p]) => `<div class="rank"><div class="t"><img src="${IMG(O[i].id)}" alt=""></div><div class="c"><b>${O[i].n}</b><div class="tr"><span style="width:${p}%"></span></div></div><div class="x">${c}×</div></div>`).join('')}
+  </div>
+  <div class="panel">
+    <span class="h2" style="font-size:17px">Wears by season</span>
+    <div class="bars">${[['Winter',38,48],['Spring',52,64],['Summer',31,40],['Autumn',65,80]].map(([s,v,h],k)=>`<div><em>${v}</em><span style="height:${h}%;${k===3?'':'background:var(--bar-2)'}"></span><small>${s}</small></div>`).join('')}</div>
+  </div>
+</div>${nav('Stats')}`;
+
+const settings = () => `${status()}<div class="content">
+  <div style="margin-top:6px"><div class="eyebrow">Preferences</div><div class="title">Settings</div></div>
+  <div class="section-h" style="margin-top:18px"><span class="lbl" style="font-size:12px">Appearance</span></div>
+  <div class="themes">
+    <div class="th on"><div class="pv" style="background:linear-gradient(90deg,#220802 50%,#F6FBFD 50%)"><i style="top:14px;background:linear-gradient(90deg,#800E13 50%,#0197F6 50%)"></i><i style="top:28px;right:30px;background:linear-gradient(90deg,rgba(246,238,227,.3) 50%,rgba(2,24,43,.15) 50%)"></i></div>System</div>
+    <div class="th"><div class="pv" style="background:#220802"><i style="top:14px;background:#800E13"></i><i style="top:28px;right:30px;background:rgba(246,238,227,.3)"></i><i style="top:42px;right:46px;background:#640D14"></i></div>Wine</div>
+    <div class="th"><div class="pv" style="background:#F6FBFD;box-shadow:inset 0 0 0 1px rgba(2,24,43,.08)"><i style="top:14px;background:#0197F6"></i><i style="top:28px;right:30px;background:rgba(2,24,43,.15)"></i><i style="top:42px;right:46px;background:#D7263D"></i></div>Ocean</div>
+  </div>
+  <div class="section-h" style="margin-top:18px"><span class="lbl" style="font-size:12px">General</span></div>
+  <div class="list">
+    <div class="li"><div class="ico"><i class="ti ti-language"></i></div><div class="tx">Language<small>Follows your phone</small></div><div class="vv">English<i class="ti ti-chevron-right"></i></div></div>
+    <div class="li"><div class="ico"><i class="ti ti-cloud"></i></div><div class="tx">Live weather<small>Uses approximate location</small></div><div class="toggle"></div></div>
+    <div class="li"><div class="ico"><i class="ti ti-temperature"></i></div><div class="tx">Units</div><div class="vv">°C<i class="ti ti-chevron-right"></i></div></div>
+    <div class="li"><div class="ico"><i class="ti ti-tags"></i></div><div class="tx">Manage tags<small>3 custom tags</small></div><div class="vv"><i class="ti ti-chevron-right"></i></div></div>
+  </div>
+</div>${nav('Settings')}`;
+
+const screens = [
+  ['Closet', 'grid, search, filters', closet],
+  ['Outfit details', 'photos, rating, wear log', details],
+  ['Add / edit outfit', 'multi-photo, crop, tags', add],
+  ['Today', 'weather and pick', today],
+  ['Insights', 'stats', stats],
+  ['Settings', 'theme switcher', settings],
+];
+document.getElementById('board').innerHTML = screens.map(([t, s, f]) => `<div class="group"><h2>${t}<span>${s}</span></h2><div class="pair">
+  <div class="phone wine"><div class="screen">${f()}</div></div>
+  <div class="phone ocean"><div class="screen">${f()}</div></div></div></div>`).join('');
+document.getElementById('seg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x === b));
+  document.body.className = b.dataset.m;
+});
+</script>
+</body>
+</html>

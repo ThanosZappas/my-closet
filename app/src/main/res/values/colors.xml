@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="wine_bg">#FF220802</color>
+    <color name="ocean_bg">#FFF6FBFD</color>
+    <color name="ivory">#FFF6EEE3</color>
+    <color name="dark_wine">#FF800E13</color>
+    <color name="coffee_bean">#FF220802</color>
+</resources>
