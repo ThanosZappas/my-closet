@@ -233,25 +233,18 @@ fun EditorScreen(onClose: () -> Unit, onSaved: (id: Long, isNew: Boolean) -> Uni
                 }
 
                 Spacer(Modifier.height(24.dp))
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Column(Modifier.weight(1f)) {
-                        FieldLabel(
-                            stringResource(R.string.editor_rating),
-                            hint = if (d.rating > 0) formatStars(d.rating) else null,
-                            modifier = Modifier.padding(end = 18.dp),
-                        )
-                        StarRating(d.rating, size = 30.dp, spacing = 3.dp, onChange = vm::setRating)
-                    }
-                    Box(Modifier.width(1.dp).height(56.dp).background(c.line))
-                    Spacer(Modifier.width(18.dp))
-                    Column {
-                        FieldLabel(stringResource(R.string.editor_layers))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            LayersGlyph(d.layers)
-                            Spacer(Modifier.width(10.dp))
-                            Stepper(d.layers, vm::setLayers)
-                        }
-                    }
+                FieldLabel(
+                    stringResource(R.string.editor_rating),
+                    hint = if (d.rating > 0) formatStars(d.rating) + " / 5" else null,
+                )
+                StarRating(d.rating, size = 36.dp, spacing = 6.dp, onChange = vm::setRating)
+
+                Spacer(Modifier.height(24.dp))
+                FieldLabel(stringResource(R.string.editor_layers))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    LayersGlyph(d.layers)
+                    Spacer(Modifier.width(12.dp))
+                    Stepper(d.layers, vm::setLayers)
                 }
 
                 Spacer(Modifier.height(24.dp))
